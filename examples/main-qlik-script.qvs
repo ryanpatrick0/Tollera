@@ -1,0 +1,158 @@
+// Complex Qlik Script for Lineage and Transformation Tracking
+
+// External Script References
+//$(Must_Include=[lib://ScriptLibrary/data_constants.qvs]);
+//$(Must_Include=[lib://ScriptLibrary/utility_functions.qvs]);
+
+// Global Variables and Configuration
+LET vCurrentYear = Year(Today());
+LET vPreviousYear = vCurrentYear - 1;
+LET vStartDate = Date(MonthStart(Today()));
+LET vEndDate = Date(MonthEnd(Today()));
+
+// Logging and Audit Configuration
+SET ErrorMode = 0;
+SET DataArchitectureMode = 1;
+
+// Complex Data Source Loading with Multiple Transformations
+
+// Customer Dimension Load
+CustomerBase:
+LOAD
+    CustomerID,
+    Name,
+    UPPER(TRIM(LastName)) as NormalizedLastName,
+    Email,
+    HASH128(Email) as EmailHash,
+    LEFT(PostalCode, 3) as PostalCodePrefix,
+    CASE 
+        WHEN Age < 25 THEN 'Young Adult'
+        WHEN Age BETWEEN 25 AND 45 THEN 'Mid-Career'
+        ELSE 'Senior'
+    END as AgeGroup,
+    GeoLocation(Latitude, Longitude) as GeographicRegion,
+    Date(Birthday) as BirthDate,
+    SEK(CustomerSegment) as CustomerTier
+FROM 
+    [lib://DataSources/CustomerMaster.qvd]
+WHERE 
+    IsActive = 1 AND 
+    Year(Birthday) BETWEEN (vCurrentYear - 65) AND (vCurrentYear - 18);
+
+// Sales Transformation with Complex Calculations
+SalesEnhanced:
+LOAD
+    CustomerID,
+    TransactionID,
+    ProductID,
+    DUAL(Year(TransactionDate), TransactionDate) as SalesYear,
+    Round(SalesAmount * ExchangeRate, 0.01) as NormalizedSalesAmount,
+    FRACTILE(SalesAmount, 0.75) as SalesUpperQuartile,
+    PEAK(SalesAmount, TransactionDate) as PeakSales,
+    FIRSTSORTEDVALUE(ProductName, -SalesAmount) as TopSellingProduct,
+    Rank(SalesAmount, -1) as SalesRank
+FROM 
+    [lib://DataSources/Sales.qvd]
+WHERE 
+    TransactionDate >= $(vStartDate) AND 
+    TransactionDate <= $(vEndDate) AND
+    SalesAmount > 0;
+
+// Advanced Product Dimension with Complex Transformations
+ProductMaster:
+LOAD DISTINCT
+    ProductID,
+    ProductName,
+    CategoryID,
+    LEFT(ProductCode, 4) as ProductCodePrefix,
+    MID(ProductCode, 5, 3) as ProductCodeSuffix,
+    REPLACE(LOWER(ProductName), ' ', '_') as NormalizedProductName,
+    FLOOR(UnitPrice) as RoundedUnitPrice,
+    CEIL(UnitsInStock / 10) * 10 as StockGrouping,
+    INTERVAL(DiscontinuedDate - Today(), 'D') as DaysUntilDiscontinued
+FROM 
+    [lib://DataSources/Products.qvd]
+WHERE 
+    IsAvailable = 1 AND 
+    UnitPrice > 0;
+
+// Complex Join and Aggregation
+// Advanced Set Analysis Integration
+SalesAnalytics:
+LOAD
+    CustomerBase.CustomerID,
+    CustomerBase.NormalizedLastName,
+    CustomerBase.AgeGroup,
+    SalesEnhanced.SalesYear,
+    
+    // Total Sales with Complex Set Analysis
+    SUM(SalesEnhanced.NormalizedSalesAmount) as TotalSales,
+    SUM({<ProductCategory={'Electronics'}>} SalesEnhanced.NormalizedSalesAmount) as ElectronicsSales,
+    SUM({<SalesYear={'$(vCurrentYear)'}>} SalesEnhanced.NormalizedSalesAmount) as CurrentYearSales,
+    
+    // Comparative Set Analysis
+    SUM({$<SalesYear={'$(vCurrentYear)'}>} SalesEnhanced.NormalizedSalesAmount) - 
+    SUM({$<SalesYear={'$(vPreviousYear)'}>} SalesEnhanced.NormalizedSalesAmount) as YearOverYearSalesDelta,
+    
+    // Advanced Set Calculations
+    AVG(SalesEnhanced.NormalizedSalesAmount) as AverageSaleAmount,
+    
+    // Distinct Transactions with Set Modifications
+    COUNT(DISTINCT {<CustomerAgeGroup={'Mid-Career'}>} SalesEnhanced.TransactionID) as MidCareerTransactions,
+    COUNT(DISTINCT SalesEnhanced.TransactionID) as UniqueTransactions,
+    
+    // Maximum Sales with Complex Set Filtering
+    MAX({<ProductCategory={'Luxury'}>} SalesEnhanced.SalesAmount) as LargestLuxurySale,
+    MAX(SalesEnhanced.SalesAmount) as LargestSale,
+    
+    // Unique Customer Sets
+    COUNT(DISTINCT {<SalesAmount={'>1000'}}>} CustomerBase.CustomerID) as HighValueCustomerCount
+RESIDENT SalesEnhanced
+JOIN RESIDENT CustomerBase ON SalesEnhanced.CustomerID = CustomerBase.CustomerID
+GROUP BY 
+    CustomerBase.CustomerID, 
+    CustomerBase.NormalizedLastName, 
+    CustomerBase.AgeGroup,
+    SalesEnhanced.SalesYear;
+
+// Advanced Filtering and Calculation
+PremiumCustomers:
+LOAD
+    CustomerID,
+    NormalizedLastName,
+    AgeGroup,
+    TotalSales,
+    RANK(TotalSales, -1) as SalesPerformanceRank,
+    FRACTILE(TotalSales, 0.9) as SalesFractile90Percentile
+RESIDENT SalesAnalytics
+WHERE 
+    TotalSales > $(FN_CalculateThreshold()) AND
+    UniqueTransactions > 5
+ORDER BY 
+    TotalSales DESC;
+
+// Drop Intermediate Tables to Manage Memory
+DROP TABLE SalesEnhanced;
+DROP TABLE CustomerBase;
+
+// Final QVD Outputs
+STORE SalesAnalytics INTO [lib://OutputQVDs/SalesAnalytics_$(vCurrentYear).qvd];
+STORE PremiumCustomers INTO [lib://OutputQVDs/PremiumCustomers_$(vCurrentYear).qvd];
+
+// Metadata and Audit Logging
+LET vScriptEndTime = Now();
+LET vProcessingTime = $(vScriptEndTime) - $(vScriptStartTime);
+
+// Optional: Log Script Execution Metadata
+ScriptExecutionLog:
+LOAD 
+    '$(vCurrentYear)' as ExecutionYear,
+    '$(vProcessingTime)' as ScriptRuntime,
+    DocumentName() as SourceDocument,
+    CallerInfo() as CallerDetails
+AUTOGENERATE 1;
+
+// Clean up temporary variables
+LET vScriptStartTime =;
+LET vScriptEndTime = ;
+LET vProcessingTime = ;

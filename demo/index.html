@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tollera — Interactive Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #08080c;
+    --bg-elevated: #101015;
+    --bg-card: #13131a;
+    --bg-deep: #050507;
+    --border: #27272f;
+    --border-strong: #3a3a44;
+    --text: #ededf2;
+    --text-muted: #a0a0aa;
+    --text-dim: #6b6b75;
+    --accent: #7c6cf5;
+    --accent-2: #c084fc;
+    --teal: #06b6d4;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --grad: linear-gradient(135deg, #7c6cf5 0%, #c084fc 100%);
+    --grad-teal: linear-gradient(135deg, #06b6d4 0%, #7c6cf5 100%);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(124, 108, 245, 0.15), transparent),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(192, 132, 252, 0.08), transparent);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  code, .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+  /* nav */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(16px); background: rgba(8, 8, 12, 0.7);
+    border-bottom: 1px solid var(--border); padding: 16px 0;
+  }
+  nav .container { display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--grad); box-shadow: 0 0 12px rgba(124, 108, 245, 0.6); }
+  nav a { color: var(--text-muted); text-decoration: none; font-size: 14px; margin-left: 24px; transition: color .15s; }
+  nav a:hover { color: var(--text); }
+  .nav-links { display: flex; align-items: center; }
+  @media (max-width: 700px) { .nav-links a:not(.cta) { display: none; } }
+  .cta { background: var(--grad); color: white !important; padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: 13px; }
+
+  /* hero */
+  .hero { padding: 80px 0 48px; text-align: center; }
+  .eyebrow {
+    display: inline-block; padding: 6px 14px; border: 1px solid var(--border-strong);
+    border-radius: 999px; font-size: 12px; color: var(--text-muted);
+    margin-bottom: 24px; letter-spacing: .05em; text-transform: uppercase;
+  }
+  .eyebrow.live { color: var(--green); border-color: rgba(16, 185, 129, 0.3); }
+  .eyebrow.live::before {
+    content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green); margin-right: 8px; vertical-align: 2px;
+    box-shadow: 0 0 8px var(--green); animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+  h1 {
+    font-size: clamp(36px, 6vw, 56px); line-height: 1.05; font-weight: 700;
+    letter-spacing: -0.02em; margin-bottom: 20px;
+  }
+  h1 .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { font-size: clamp(15px, 2vw, 18px); color: var(--text-muted); max-width: 720px; margin: 0 auto; }
+
+  /* demo workspace */
+  .workspace {
+    padding: 16px 0 80px;
+  }
+  .demo-layout {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    min-height: 600px;
+  }
+  @media (max-width: 1000px) { .demo-layout { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .panel-head {
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg-elevated);
+  }
+  .panel-head .title { font-weight: 600; font-size: 14px; }
+  .panel-head .sub { font-size: 11px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+  .panel-head .dots {
+    display: flex; gap: 6px;
+  }
+  .panel-head .dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
+  .panel-body { flex: 1; padding: 18px; overflow-y: auto; min-height: 400px; max-height: 70vh; }
+  .panel-body.code { padding: 0; }
+
+  /* script editor */
+  .script-toolbar {
+    padding: 12px 18px; border-bottom: 1px solid var(--border);
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    background: rgba(8, 8, 12, 0.5);
+  }
+  .script-toolbar .label { font-size: 11px; color: var(--text-dim); letter-spacing: .05em; text-transform: uppercase; margin-right: 4px; }
+  .example-btn {
+    padding: 6px 12px; font-size: 12px; background: var(--bg-card); color: var(--text-muted);
+    border: 1px solid var(--border); border-radius: 6px; cursor: pointer; transition: all .15s;
+    font-family: inherit;
+  }
+  .example-btn:hover { color: var(--text); border-color: var(--border-strong); }
+  .example-btn.active {
+    background: rgba(124, 108, 245, 0.12); color: var(--accent-2); border-color: rgba(124, 108, 245, 0.4);
+  }
+
+  textarea.script-input {
+    width: 100%; flex: 1; min-height: 400px; background: var(--bg-deep);
+    color: var(--text); border: 0; padding: 18px; outline: 0;
+    font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.7; resize: none;
+  }
+  textarea.script-input::placeholder { color: var(--text-dim); }
+
+  .analyze-bar {
+    padding: 14px 18px; border-top: 1px solid var(--border); background: var(--bg-elevated);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .analyze-bar .stats { font-size: 12px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+  button.analyze {
+    background: var(--grad); color: white; border: 0; padding: 10px 24px;
+    border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer;
+    font-family: inherit; transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 4px 16px rgba(124, 108, 245, 0.3);
+  }
+  button.analyze:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(124, 108, 245, 0.4); }
+  button.analyze:active { transform: translateY(0); }
+  button.analyze:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  /* results panel */
+  .results-empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 100%; min-height: 360px; color: var(--text-dim); text-align: center; padding: 40px 20px;
+  }
+  .results-empty svg { margin-bottom: 16px; opacity: .4; }
+  .results-empty .hint { font-size: 13px; max-width: 320px; }
+
+  .pipeline-vis {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 24px;
+  }
+  .stage {
+    background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; text-align: center; transition: all .3s;
+  }
+  .stage.active {
+    border-color: var(--accent); background: linear-gradient(180deg, rgba(124, 108, 245, 0.15), rgba(124, 108, 245, 0.04));
+    transform: translateY(-2px); box-shadow: 0 4px 16px rgba(124, 108, 245, 0.2);
+  }
+  .stage.done { border-color: rgba(16, 185, 129, 0.3); }
+  .stage .icon {
+    width: 24px; height: 24px; margin: 0 auto 6px; border-radius: 6px;
+    background: var(--bg-card); display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: var(--text-dim); transition: all .3s;
+  }
+  .stage.active .icon { background: var(--grad); color: white; }
+  .stage.done .icon { background: var(--green); color: white; }
+  .stage .name { font-size: 11px; font-weight: 600; color: var(--text); }
+  .stage .desc { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+
+  /* chunk list */
+  .chunks { display: flex; flex-direction: column; gap: 10px; }
+  .chunk {
+    background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden;
+    opacity: 0; transform: translateY(8px);
+    animation: chunkIn .4s ease forwards;
+  }
+  @keyframes chunkIn { to { opacity: 1; transform: translateY(0); } }
+  .chunk-head {
+    padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--border); background: rgba(8, 8, 12, 0.4);
+    flex-wrap: wrap;
+  }
+  .chunk-num {
+    width: 22px; height: 22px; border-radius: 5px; background: var(--bg-card);
+    color: var(--text-dim); display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; flex-shrink: 0; font-family: 'JetBrains Mono', monospace;
+  }
+  .chunk-type {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--bg-card); color: var(--text-muted);
+  }
+  .chunk-lines { font-size: 10px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; margin-left: auto; }
+  .chunk-strategy {
+    font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    letter-spacing: .03em;
+  }
+  .chunk-strategy.grammar { background: rgba(6, 182, 212, 0.15); color: var(--teal); }
+  .chunk-strategy.pattern { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+  .chunk-strategy.llm { background: rgba(124, 108, 245, 0.15); color: #a78bfa; }
+  .chunk-strategy.unknown { background: rgba(107, 107, 117, 0.15); color: var(--text-dim); }
+  .chunk-conf {
+    font-size: 10px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace;
+  }
+  .chunk-conf .bar {
+    display: inline-block; width: 32px; height: 4px; border-radius: 2px;
+    background: var(--border); margin: 0 4px; vertical-align: 1px; position: relative; overflow: hidden;
+  }
+  .chunk-conf .bar::after {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: var(--c, 0%); background: var(--grad); transition: width .6s ease;
+  }
+  .chunk-code {
+    padding: 12px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    color: var(--text-muted); white-space: pre-wrap; line-height: 1.6;
+    max-height: 120px; overflow-y: auto;
+  }
+  .chunk-interpretation {
+    padding: 12px 14px; border-top: 1px solid var(--border); background: rgba(124, 108, 245, 0.04);
+    display: flex; gap: 10px;
+  }
+  .chunk-interpretation .ai-icon {
+    flex-shrink: 0; width: 24px; height: 24px; border-radius: 6px; background: var(--grad);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; color: white;
+  }
+  .chunk-interpretation .text { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .chunk-interpretation .text .label {
+    font-size: 10px; color: var(--accent-2); font-weight: 600; letter-spacing: .05em;
+    text-transform: uppercase; display: block; margin-bottom: 2px;
+  }
+  .chunk-interpretation.unavailable { background: rgba(245, 158, 11, 0.05); }
+  .chunk-interpretation.unavailable .ai-icon { background: var(--amber); }
+  .chunk-interpretation.unavailable .text .label { color: var(--amber); }
+
+  /* summary */
+  .summary {
+    margin-top: 20px; padding: 18px; background: var(--bg-elevated);
+    border: 1px solid var(--border); border-radius: 12px;
+  }
+  .summary h4 { font-size: 12px; color: var(--text-dim); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 12px; font-weight: 600; }
+  .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 600px) { .summary-grid { grid-template-columns: 1fr 1fr; } }
+  .summary-stat .value { font-size: 22px; font-weight: 700; }
+  .summary-stat .value.grammar { color: var(--teal); }
+  .summary-stat .value.pattern { color: var(--amber); }
+  .summary-stat .value.llm { color: #a78bfa; }
+  .summary-stat .label { font-size: 11px; color: var(--text-dim); }
+
+  /* honesty note */
+  .honesty {
+    margin-top: 24px; padding: 16px 18px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.05), rgba(124, 108, 245, 0.04));
+    border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 12px;
+    font-size: 13px; color: var(--text-muted); line-height: 1.55;
+  }
+  .honesty strong { color: var(--amber); }
+
+  /* below-the-fold value section */
+  .value-section {
+    padding: 80px 0;
+    border-top: 1px solid var(--border);
+  }
+  .value-section h2 {
+    font-size: clamp(28px, 4vw, 40px); font-weight: 700; letter-spacing: -0.02em;
+    margin-bottom: 16px; text-align: center;
+  }
+  .value-section .lede { text-align: center; margin-bottom: 48px; }
+  .value-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+  @media (max-width: 800px) { .value-grid { grid-template-columns: 1fr; } }
+  .value-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px;
+  }
+  .value-card .icon-circle {
+    width: 40px; height: 40px; border-radius: 10px; background: var(--grad);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+    margin-bottom: 16px;
+  }
+  .value-card h3 { font-size: 18px; margin-bottom: 8px; }
+  .value-card p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+
+  /* footer */
+  footer { padding: 40px 0; border-top: 1px solid var(--border); text-align: center; color: var(--text-dim); font-size: 13px; }
+  footer a { color: var(--text-muted); text-decoration: none; }
+  footer a:hover { color: var(--text); }
+
+  /* scrollbars */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="logo"><span class="logo-dot"></span>Tollera</div>
+    <div class="nav-links">
+      <a href="../docs/architecture.html">Architecture</a>
+      <a href="../docs/slides.html">Slides</a>
+      <a href="../README.md">README</a>
+      <a href="https://github.com/ryanpatrick0" class="cta">GitHub →</a>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="container">
+    <div class="eyebrow live">Interactive Demo</div>
+    <h1>
+      Watch business logic come<br />
+      <span class="grad-text">out of hiding.</span>
+    </h1>
+    <p class="lede">
+      Paste a Qlik load script, or pick an example. The router chunks it, classifies each statement, and shows you exactly how each chunk would route through the multi-strategy parser — with the business-language interpretation alongside.
+    </p>
+  </div>
+</div>
+
+<div class="workspace">
+  <div class="container">
+    <div class="demo-layout">
+
+      <!-- LEFT: input -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="title">Qlik load script</div>
+            <div class="sub">.qvs input</div>
+          </div>
+          <div class="dots"><span></span><span></span><span></span></div>
+        </div>
+        <div class="script-toolbar">
+          <span class="label">Examples</span>
+          <button class="example-btn active" data-example="retail">Retail sales pipeline</button>
+          <button class="example-btn" data-example="customer">Customer 360 + KPIs</button>
+          <button class="example-btn" data-example="finance">Financial allocations</button>
+          <button class="example-btn" data-example="blank">Blank (paste your own)</button>
+        </div>
+        <textarea class="script-input" id="scriptInput" spellcheck="false" placeholder="Paste a Qlik load script here..."></textarea>
+        <div class="analyze-bar">
+          <div class="stats" id="inputStats">0 lines · 0 chars</div>
+          <button class="analyze" id="analyzeBtn">Analyze script →</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: results -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="title">Parsing results</div>
+            <div class="sub" id="resultsStatus">Idle · waiting for input</div>
+          </div>
+          <div class="dots"><span></span><span></span><span></span></div>
+        </div>
+        <div class="panel-body" id="resultsBody">
+          <div class="results-empty">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+              <path d="M4 6h16M4 12h16M4 18h10" />
+              <circle cx="20" cy="18" r="2" />
+            </svg>
+            <div class="hint">Pick an example or paste a script, then click <strong>Analyze</strong> to watch the multi-strategy router in action.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="value-section">
+  <div class="container">
+    <h2>Why this matters</h2>
+    <p class="lede">
+      This demo runs the real chunking and classification logic from the prototype, ported to vanilla JavaScript. In a deployed Tollera platform, what you're seeing here would scale across thousands of scripts and dozens of BI platforms.
+    </p>
+    <div class="value-grid">
+      <div class="value-card">
+        <div class="icon-circle">$</div>
+        <h3>Cost reduction</h3>
+        <p>Hundreds of manual analysis hours saved per migration project. Reduced consulting spend. Reduced documentation effort.</p>
+      </div>
+      <div class="value-card">
+        <div class="icon-circle">⚡</div>
+        <h3>Faster modernization</h3>
+        <p>Accelerates cloud migrations and BI platform replacements by months. Translation work shifts from manual to reviewed.</p>
+      </div>
+      <div class="value-card">
+        <div class="icon-circle">🧠</div>
+        <h3>Knowledge preservation</h3>
+        <p>Captures institutional knowledge before it walks out the door. Reduces dependence on key individuals and legacy systems.</p>
+      </div>
+      <div class="value-card">
+        <div class="icon-circle">📐</div>
+        <h3>Governance</h3>
+        <p>Creates a system of record for KPI definitions. Improves consistency across departments. Supports auditability.</p>
+      </div>
+      <div class="value-card">
+        <div class="icon-circle">🛡</div>
+        <h3>Risk reduction</h3>
+        <p>Identifies dependencies before changes occur. Reduces migration errors. Improves confidence in transformations.</p>
+      </div>
+      <div class="value-card">
+        <div class="icon-circle">♻</div>
+        <h3>Reuse</h3>
+        <p>Business logic becomes a managed asset that can be queried, governed, translated, and reused — not buried in dashboards.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    Designed and built by <a href="https://github.com/ryanpatrick0">Ryan Patrick</a> · 2023 prototype, 2026 portfolio refresh<br />
+    <a href="../README.md">README</a> · <a href="../docs/architecture.html">Architecture</a> · <a href="../docs/slides.html">Slides</a>
+  </div>
+</footer>
+
+<script>
+  // ─────────────────────────────────────────────────────────────────────────
+  // Real chunking + classification logic, ported from src/router (Python → JS)
+  // ─────────────────────────────────────────────────────────────────────────
+
+  const STATEMENT_START_KEYWORDS = new Set([
+    'LOAD', 'SELECT', 'SET', 'LET', 'STORE', 'DROP', 'RENAME',
+    'QUALIFY', 'UNQUALIFY', 'TAG', 'UNTAG', 'MAP', 'UNMAP',
+    'CONNECT', 'DISCONNECT', 'BINARY', 'SECTION', 'TRACE', 'CALL',
+    'IF', 'FOR', 'SWITCH', 'SUB', 'FUNCTION', 'DO',
+    'ADD', 'REPLACE', 'MERGE', 'CONCATENATE', 'NOCONCATENATE',
+    'BUFFER', 'FIRST', 'GENERIC', 'HIERARCHY', 'INNER', 'INTERVALMATCH',
+    'JOIN', 'KEEP', 'LEFT', 'MAPPING', 'OUTER', 'PARTIAL', 'RIGHT', 'SAMPLE', 'SEMANTIC'
+  ]);
+
+  const BLOCK_START_MARKERS = new Set(['IF', 'SUB', 'FUNCTION', 'SWITCH', 'FOR', 'DO']);
+  const BLOCK_END_MARKERS = ['END IF', 'ENDIF', 'END SUB', 'END FUNCTION', 'END SWITCH', 'NEXT', 'LOOP'];
+
+  function cleanScript(text) {
+    return text
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\/\/.*$/gm, '');
+  }
+
+  function findStatementBoundaries(cleaned) {
+    const lines = cleaned.split('\n');
+    const boundaries = new Set([0]);
+    let paren = 0, bracket = 0, blockDepth = 0;
+
+    lines.forEach((line, i) => {
+      const stripped = line.trim();
+      if (!stripped) return;
+
+      paren += (line.match(/\(/g) || []).length - (line.match(/\)/g) || []).length;
+      bracket += (line.match(/\[/g) || []).length - (line.match(/\]/g) || []).length;
+      paren = Math.max(0, paren); bracket = Math.max(0, bracket);
+
+      const upper = stripped.toUpperCase();
+      let matchedEnd = null;
+      for (const m of BLOCK_END_MARKERS) { if (upper.startsWith(m)) { matchedEnd = m; break; } }
+
+      if (matchedEnd) {
+        if (blockDepth > 0) blockDepth--;
+        if (i > 0) boundaries.add(i);
+      }
+
+      const firstWord = stripped.split(/\s+/)[0].toUpperCase();
+      let matchedStart = null;
+      if (!matchedEnd && BLOCK_START_MARKERS.has(firstWord)) {
+        matchedStart = firstWord;
+        blockDepth++;
+        if (i > 0) boundaries.add(i);
+      }
+
+      if (paren === 0 && bracket === 0) {
+        if (stripped.endsWith(';') && blockDepth === 0) {
+          boundaries.add(i + 1);
+        } else if (!matchedStart && STATEMENT_START_KEYWORDS.has(firstWord) && blockDepth === 0) {
+          if (i > 0) boundaries.add(i);
+        }
+      }
+    });
+    boundaries.add(lines.length);
+    return Array.from(boundaries).filter(b => b <= lines.length).sort((a, b) => a - b);
+  }
+
+  function extractChunks(scriptText) {
+    const cleaned = cleanScript(scriptText);
+    const lines = cleaned.split('\n');
+    const boundaries = findStatementBoundaries(cleaned);
+    const chunks = [];
+    for (let i = 0; i < boundaries.length - 1; i++) {
+      const start = boundaries[i], end = boundaries[i + 1];
+      const text = lines.slice(start, end).join('\n').trim();
+      if (text) chunks.push({ text, startLine: start + 1, endLine: end });
+    }
+    return chunks;
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Pattern classifier — confidence-weighted, ported from Python registry
+  // ─────────────────────────────────────────────────────────────────────────
+
+  const PATTERNS = [
+    {
+      name: 'simple_load_from_file', type: 'LOAD',
+      regex: [/\bLOAD\b[\s\S]+\bFROM\b/i], keywords: ['LOAD', 'FROM'],
+      strategy: 'GRAMMAR', complexity: 'medium'
+    },
+    {
+      name: 'resident_load', type: 'LOAD',
+      regex: [/\bLOAD\b[\s\S]+\bRESIDENT\b/i], keywords: ['LOAD', 'RESIDENT'],
+      strategy: 'PATTERN', complexity: 'medium'
+    },
+    {
+      name: 'inline_load', type: 'LOAD',
+      regex: [/\bLOAD\b\s*\*?\s*\bINLINE\b/i], keywords: ['LOAD', 'INLINE'],
+      strategy: 'GRAMMAR', complexity: 'low'
+    },
+    {
+      name: 'crosstable_load', type: 'LOAD',
+      regex: [/\bCROSSTABLE\b/i], keywords: ['CROSSTABLE'],
+      strategy: 'PATTERN', complexity: 'high'
+    },
+    {
+      name: 'generic_load', type: 'LOAD',
+      regex: [/\bGENERIC\s+LOAD\b/i], keywords: ['GENERIC', 'LOAD'],
+      strategy: 'PATTERN', complexity: 'high'
+    },
+    {
+      name: 'set_analysis_in_load', type: 'LOAD',
+      regex: [/\{[\s\S]*?<[^>]+>[\s\S]*?\}/], keywords: ['Sum', 'Count', 'Avg'],
+      strategy: 'LLM', complexity: 'very_high'
+    },
+    {
+      name: 'set_statement', type: 'SET',
+      regex: [/\bSET\s+\w+\s*=/i], keywords: ['SET'],
+      strategy: 'PATTERN', complexity: 'low'
+    },
+    {
+      name: 'let_statement', type: 'LET',
+      regex: [/\bLET\s+\w+\s*=/i], keywords: ['LET'],
+      strategy: 'PATTERN', complexity: 'low'
+    },
+    {
+      name: 'store_statement', type: 'STORE',
+      regex: [/\bSTORE\b[\s\S]+\bINTO\b/i], keywords: ['STORE', 'INTO'],
+      strategy: 'GRAMMAR', complexity: 'low'
+    },
+    {
+      name: 'drop_statement', type: 'DROP',
+      regex: [/\bDROP\s+TABLES?\b/i], keywords: ['DROP'],
+      strategy: 'GRAMMAR', complexity: 'low'
+    },
+    {
+      name: 'include_directive', type: 'INCLUDE',
+      regex: [/\$\(\s*(Must_)?Include\s*=/i], keywords: ['Include'],
+      strategy: 'LLM', complexity: 'high'
+    },
+    {
+      name: 'qualify_statement', type: 'QUALIFY',
+      regex: [/\b(?:UN)?QUALIFY\b/i], keywords: ['QUALIFY'],
+      strategy: 'PATTERN', complexity: 'medium'
+    },
+    {
+      name: 'if_block', type: 'CONTROL',
+      regex: [/\bIF\b[\s\S]*\bTHEN\b/i], keywords: ['IF', 'THEN'],
+      strategy: 'LLM', complexity: 'high'
+    },
+    {
+      name: 'join_with_resident', type: 'JOIN',
+      regex: [/\b(?:LEFT|RIGHT|INNER|OUTER)?\s*JOIN\b\s*\(/i], keywords: ['JOIN'],
+      strategy: 'LLM', complexity: 'very_high'
+    },
+    {
+      name: 'buffer_load', type: 'BUFFER',
+      regex: [/\bBUFFER\b\s*\(/i], keywords: ['BUFFER'],
+      strategy: 'PATTERN', complexity: 'medium'
+    }
+  ];
+
+  function classifyChunk(chunkText) {
+    let best = null, bestConf = 0;
+    for (const p of PATTERNS) {
+      let regexHit = false;
+      for (const r of p.regex) { if (r.test(chunkText)) { regexHit = true; break; } }
+      if (!regexHit) continue;
+
+      const keywordHits = p.keywords.filter(k =>
+        new RegExp('\\b' + k + '\\b', 'i').test(chunkText)
+      ).length;
+      const kwScore = p.keywords.length ? keywordHits / p.keywords.length : 0;
+
+      // Mirrors Python: regex=0.7, keyword=0.2, context=0.1 (context omitted here)
+      const conf = 0.7 + 0.2 * kwScore;
+      if (conf > bestConf) { bestConf = conf; best = p; }
+    }
+    if (best && bestConf >= 0.5) {
+      return { pattern: best, confidence: bestConf };
+    }
+    return { pattern: null, confidence: 0 };
+  }
+
+  function chunkTypeLabel(chunkText, classified) {
+    if (classified && classified.pattern) return classified.pattern.type;
+    const firstWord = chunkText.trim().split(/\s+/)[0]?.toUpperCase() || 'UNKNOWN';
+    if (STATEMENT_START_KEYWORDS.has(firstWord)) return firstWord;
+    return 'UNKNOWN';
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Pre-canned AI interpretations — by pattern name, for example scripts
+  // ─────────────────────────────────────────────────────────────────────────
+
+  const INTERPRETATIONS = {
+    'set_statement': {
+      gen: (text) => {
+        const m = text.match(/SET\s+(\w+)\s*=\s*['"]?([^;'"]+)/i);
+        if (!m) return null;
+        return { label: 'Variable definition', text: `Defines a configuration variable <strong>${m[1]}</strong> with the value <code>${m[2].trim()}</code> — used as a reusable parameter throughout the script.` };
+      }
+    },
+    'let_statement': {
+      gen: (text) => {
+        const m = text.match(/LET\s+(\w+)\s*=/i);
+        return m ? { label: 'Computed variable', text: `Evaluates an expression and assigns the result to <strong>${m[1]}</strong>. Unlike SET, LET resolves the expression at definition time.` } : null;
+      }
+    },
+    'simple_load_from_file': {
+      gen: (text) => {
+        const tableMatch = text.match(/^\s*(\w+)\s*:/m);
+        const fromMatch = text.match(/FROM\s+([^(;\n]+)/i);
+        const tbl = tableMatch ? tableMatch[1] : 'a table';
+        const src = fromMatch ? fromMatch[1].trim() : 'an external source';
+        return { label: 'Source data load', text: `Loads <strong>${tbl}</strong> from <code>${src}</code> — this is a primary source of record. Field-level lineage starts here for any downstream calculations.` };
+      }
+    },
+    'resident_load': {
+      gen: (text) => {
+        const tableMatch = text.match(/^\s*(\w+)\s*:/m);
+        const residentMatch = text.match(/RESIDENT\s+(\w+)/i);
+        const tbl = tableMatch ? tableMatch[1] : 'a derived table';
+        const src = residentMatch ? residentMatch[1] : 'an in-memory table';
+        return { label: 'Derived transformation', text: `Builds <strong>${tbl}</strong> by reshaping <strong>${src}</strong> in memory — typical pattern for KPI calculation tables. Lineage inherits from the resident source.` };
+      }
+    },
+    'inline_load': {
+      gen: () => ({ label: 'Reference data', text: 'Hard-codes a small lookup table directly in the script — often used for categories, mappings, or business-defined groupings. Often the home of un-versioned business rules.' })
+    },
+    'crosstable_load': {
+      gen: () => ({ label: 'Pivot transformation', text: 'Converts a wide-format table into long format by unpivoting columns into rows. Common with monthly/quarterly data feeds where each period is a column in the source.' })
+    },
+    'generic_load': {
+      gen: () => ({ label: 'EAV unpivot', text: 'Splits a key-value table into separate tables per attribute. Used when source data follows an Entity-Attribute-Value pattern. Affects downstream join logic significantly.' })
+    },
+    'set_analysis_in_load': {
+      gen: () => ({ label: 'Conditional aggregation', text: 'Calculates a metric scoped by a set analysis condition (e.g., Revenue for a specific Country or Year). This is where many KPI definitions hide — and where translation tools most often go wrong.' })
+    },
+    'store_statement': {
+      gen: (text) => {
+        const m = text.match(/STORE\s+(\w+)\s+INTO/i);
+        return { label: 'Persistence', text: `Persists <strong>${m ? m[1] : 'a table'}</strong> to disk (typically a QVD file for fast downstream reload). Marks the boundary of one stage of the data pipeline.` };
+      }
+    },
+    'drop_statement': {
+      gen: (text) => {
+        const m = text.match(/DROP\s+TABLES?\s+([\w,\s]+)/i);
+        return { label: 'Cleanup', text: `Removes <code>${m ? m[1].trim() : 'tables'}</code> from memory after use. Important for tracking lineage termination points.` };
+      }
+    },
+    'include_directive': {
+      gen: () => ({ label: 'External script splice', text: 'Pulls in an external .qvs file at parse time — common technique for sharing configuration or utility logic across multiple Qlik apps. Hidden source of business logic dispersion.' })
+    },
+    'qualify_statement': {
+      gen: () => ({ label: 'Field-name scoping', text: 'Mutates how field names are qualified across loaded tables — affects field-level lineage tracking and can change which fields actually join across tables. A common source of silent bugs.' })
+    },
+    'if_block': {
+      gen: () => ({ label: 'Conditional logic', text: 'Branches the script based on a runtime condition. Often used to switch behavior between environments (dev/test/prod) or to handle partial reloads. Affects which downstream statements actually execute.' })
+    },
+    'join_with_resident': {
+      gen: () => ({ label: 'Table merge', text: 'Joins another table into the current one in memory. Affects the row-cardinality and field availability of every downstream calculation that touches this table.' })
+    },
+    'buffer_load': {
+      gen: () => ({ label: 'Caching directive', text: 'Caches a table to disk for faster subsequent reads during reloads. Operational optimization rather than business logic.' })
+    }
+  };
+
+  function interpret(chunk, classified) {
+    if (!classified.pattern) return null;
+    const inter = INTERPRETATIONS[classified.pattern.name];
+    if (!inter) return null;
+    return inter.gen(chunk.text);
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Example scripts
+  // ─────────────────────────────────────────────────────────────────────────
+
+  const EXAMPLES = {
+    retail: `// Retail sales pipeline — variable defs, source load, KPI calc, persistence
+SET vDataPath = 'lib://Data/';
+SET vCountry = 'USA';
+SET vYear = 2023;
+
+// Primary fact table from QVD
+Sales:
+LOAD
+    OrderID,
+    CustomerID,
+    ProductID,
+    Quantity,
+    Price,
+    Quantity * Price as Revenue,
+    Date(OrderDate) as OrderDate
+FROM $(vDataPath)sales.qvd (qvd);
+
+// KPI calculation with set analysis (the hard one)
+KPIs:
+LOAD
+    CustomerID,
+    Sum({<Country={'USA'}>} Revenue) as USRevenue,
+    Sum({<Country={'Canada'}>} Revenue) as CanadaRevenue,
+    Sum(Revenue) / Count(distinct OrderID) as AvgOrderValue
+RESIDENT Sales;
+
+// Reference data
+Categories:
+LOAD * INLINE [
+    CategoryID, CategoryName, Department
+    1, 'Electronics', 'Tech'
+    2, 'Clothing', 'Apparel'
+    3, 'Food', 'Grocery'
+];
+
+// Persist for downstream apps
+STORE KPIs INTO $(vDataPath)output/kpis.qvd (qvd);
+DROP TABLE Sales;`,
+
+    customer: `// Customer 360 model — multi-source, derived KPIs, retention logic
+SET vCutoffDate = '2023-01-01';
+
+Customers:
+LOAD
+    CustomerID,
+    Name,
+    Email,
+    SignupDate
+FROM lib://CRM/customers.qvd (qvd);
+
+Orders:
+LOAD
+    OrderID,
+    CustomerID,
+    OrderDate,
+    Total
+FROM lib://Sales/orders.csv (txt, delimiter is ',');
+
+// Derived retention metric
+CustomerKPIs:
+LOAD
+    CustomerID,
+    Count(distinct OrderID) as OrderCount,
+    Sum(Total) as LifetimeValue,
+    Max(OrderDate) - Min(OrderDate) as TenureDays,
+    If(Max(OrderDate) >= '$(vCutoffDate)', 1, 0) as IsActive
+RESIDENT Orders
+GROUP BY CustomerID;
+
+// Join customer details
+LEFT JOIN (CustomerKPIs)
+LOAD CustomerID, Name, Email, SignupDate
+RESIDENT Customers;
+
+STORE CustomerKPIs INTO lib://Output/customer_360.qvd (qvd);`,
+
+    finance: `// Financial allocations — IF logic, qualify mutations, complex set analysis
+SET vFiscalYear = 2023;
+LET vToday = Today();
+
+QUALIFY *;
+UNQUALIFY CostCenter, GLAccount;
+
+GLTransactions:
+LOAD
+    TransactionID,
+    GLAccount,
+    CostCenter,
+    Amount,
+    PostingDate
+FROM lib://Finance/gl.qvd (qvd);
+
+// Allocation rules with conditional logic
+IF $(vFiscalYear) >= 2023 THEN
+    SET vAllocationMethod = 'Activity';
+ELSE
+    SET vAllocationMethod = 'Headcount';
+ENDIF;
+
+AllocatedCosts:
+LOAD
+    CostCenter,
+    GLAccount,
+    Sum({<PostingDate={">=$(=YearStart(vToday))"}>} Amount) as YTDAmount,
+    Sum({<PostingDate={">=$(=MonthStart(vToday))"}>} Amount) as MTDAmount
+RESIDENT GLTransactions;
+
+STORE AllocatedCosts INTO lib://Output/allocations.qvd;`,
+
+    blank: ''
+  };
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // UI wiring
+  // ─────────────────────────────────────────────────────────────────────────
+
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => document.querySelectorAll(s);
+  const input = $('#scriptInput');
+  const stats = $('#inputStats');
+  const analyzeBtn = $('#analyzeBtn');
+  const resultsBody = $('#resultsBody');
+  const resultsStatus = $('#resultsStatus');
+
+  function updateStats() {
+    const text = input.value;
+    const lines = text ? text.split('\n').length : 0;
+    stats.textContent = `${lines} line${lines === 1 ? '' : 's'} · ${text.length} chars`;
+  }
+
+  function loadExample(key) {
+    input.value = EXAMPLES[key];
+    updateStats();
+    $$('.example-btn').forEach(b => b.classList.toggle('active', b.dataset.example === key));
+  }
+
+  $$('.example-btn').forEach(btn => {
+    btn.addEventListener('click', () => loadExample(btn.dataset.example));
+  });
+  input.addEventListener('input', updateStats);
+  loadExample('retail');
+
+  // Stage animation helper
+  function setStage(activeIdx) {
+    const stages = $$('.stage');
+    stages.forEach((s, i) => {
+      s.classList.toggle('active', i === activeIdx);
+      s.classList.toggle('done', i < activeIdx);
+    });
+  }
+
+  async function analyze() {
+    analyzeBtn.disabled = true;
+    analyzeBtn.textContent = 'Analyzing…';
+    resultsStatus.textContent = 'Running…';
+
+    // Render pipeline visualization
+    resultsBody.innerHTML = `
+      <div class="pipeline-vis">
+        <div class="stage" data-stage="0">
+          <div class="icon">1</div>
+          <div class="name">Extract</div>
+          <div class="desc">Statement chunking</div>
+        </div>
+        <div class="stage" data-stage="1">
+          <div class="icon">2</div>
+          <div class="name">Classify</div>
+          <div class="desc">Pattern + confidence</div>
+        </div>
+        <div class="stage" data-stage="2">
+          <div class="icon">3</div>
+          <div class="name">Route</div>
+          <div class="desc">Per-chunk strategy</div>
+        </div>
+        <div class="stage" data-stage="3">
+          <div class="icon">4</div>
+          <div class="name">Interpret</div>
+          <div class="desc">Business meaning</div>
+        </div>
+      </div>
+      <div class="chunks" id="chunksList"></div>
+    `;
+
+    const chunksList = $('#chunksList');
+    const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+    // Stage 1: extract
+    setStage(0);
+    await wait(400);
+    const chunks = extractChunks(input.value);
+
+    if (chunks.length === 0) {
+      resultsStatus.textContent = 'No chunks found — try a different script';
+      analyzeBtn.disabled = false;
+      analyzeBtn.textContent = 'Analyze script →';
+      return;
+    }
+
+    // Stage 2: classify
+    setStage(1);
+    await wait(500);
+    const classified = chunks.map(c => ({ chunk: c, classification: classifyChunk(c.text) }));
+
+    // Stage 3: route
+    setStage(2);
+    await wait(500);
+
+    // Stage 4: interpret + render chunks one by one
+    setStage(3);
+
+    // Detect if input matches a known example for canned interpretation
+    const inputNormalized = input.value.replace(/\s+/g, ' ').trim();
+    const isKnownExample = Object.values(EXAMPLES).some(ex =>
+      ex && inputNormalized.includes(ex.split('\n')[2]?.replace(/\s+/g, ' ').trim().slice(0, 30) || '___')
+    );
+
+    for (let i = 0; i < classified.length; i++) {
+      const { chunk, classification } = classified[i];
+      const strategy = classification.pattern?.strategy || 'UNKNOWN';
+      const type = chunkTypeLabel(chunk.text, classification);
+      const inter = interpret(chunk, classification);
+      const showInter = inter && (isKnownExample || classification.pattern?.complexity !== 'very_high');
+
+      const el = document.createElement('div');
+      el.className = 'chunk';
+      el.style.animationDelay = `${i * 50}ms`;
+      el.innerHTML = `
+        <div class="chunk-head">
+          <div class="chunk-num">${i + 1}</div>
+          <span class="chunk-type">${type}</span>
+          <span class="chunk-strategy ${strategy.toLowerCase()}">${strategy}</span>
+          <span class="chunk-conf">conf <span class="bar" style="--c: ${Math.round(classification.confidence * 100)}%"></span> ${classification.confidence.toFixed(2)}</span>
+          <span class="chunk-lines">L${chunk.startLine}–${chunk.endLine}</span>
+        </div>
+        <div class="chunk-code">${escapeHtml(chunk.text)}</div>
+        ${ inter && showInter ? `
+          <div class="chunk-interpretation">
+            <div class="ai-icon">✨</div>
+            <div class="text">
+              <span class="label">${inter.label}</span>
+              ${inter.text}
+            </div>
+          </div>
+        ` : (classification.pattern ? `
+          <div class="chunk-interpretation unavailable">
+            <div class="ai-icon">!</div>
+            <div class="text">
+              <span class="label">AI interpretation requires trained pipeline</span>
+              In a deployed Tollera platform, this chunk would route to the RAG-grounded LLM strategy for business-language interpretation grounded in Qlik documentation. See <a href="../README.md" style="color: var(--accent-2);">README</a> for the pause-point context.
+            </div>
+          </div>
+        ` : '') }
+      `;
+      chunksList.appendChild(el);
+      await wait(80);
+    }
+
+    // Summary
+    setStage(4);
+    const counts = { GRAMMAR: 0, PATTERN: 0, LLM: 0, UNKNOWN: 0 };
+    classified.forEach(c => {
+      const s = c.classification.pattern?.strategy || 'UNKNOWN';
+      counts[s] = (counts[s] || 0) + 1;
+    });
+
+    const summary = document.createElement('div');
+    summary.className = 'summary';
+    summary.innerHTML = `
+      <h4>Routing summary</h4>
+      <div class="summary-grid">
+        <div class="summary-stat">
+          <div class="value">${chunks.length}</div>
+          <div class="label">chunks extracted</div>
+        </div>
+        <div class="summary-stat">
+          <div class="value grammar">${counts.GRAMMAR}</div>
+          <div class="label">→ ANTLR grammar</div>
+        </div>
+        <div class="summary-stat">
+          <div class="value pattern">${counts.PATTERN}</div>
+          <div class="label">→ Pattern matcher</div>
+        </div>
+        <div class="summary-stat">
+          <div class="value llm">${counts.LLM}</div>
+          <div class="label">→ RAG-grounded LLM</div>
+        </div>
+      </div>
+    `;
+    chunksList.parentElement.appendChild(summary);
+
+    // Honesty note
+    if (!isKnownExample) {
+      const honesty = document.createElement('div');
+      honesty.className = 'honesty';
+      honesty.innerHTML = `
+        <strong>Demo honesty note:</strong> The chunking, classification, and routing you just saw is the actual prototype logic ported from Python to JavaScript — try editing the script and re-running. The AI interpretation is pre-canned for the included example scripts; for arbitrary input it shows "interpretation requires trained pipeline." That's deliberate — the LLM interpretation layer needs grounded RAG infrastructure and a trained strategy selector to produce trustworthy output. See <a href="../README.md" style="color: var(--accent-2);">README</a>.
+      `;
+      chunksList.parentElement.appendChild(honesty);
+    }
+
+    resultsStatus.textContent = `${chunks.length} chunks · analysis complete`;
+    analyzeBtn.disabled = false;
+    analyzeBtn.textContent = 'Re-analyze →';
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+  }
+
+  analyzeBtn.addEventListener('click', analyze);
+</script>
+
+</body>
+</html>

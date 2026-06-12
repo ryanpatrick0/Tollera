@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tollera — Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #08080c;
+    --bg-elevated: #101015;
+    --bg-card: #13131a;
+    --border: #27272f;
+    --border-strong: #3a3a44;
+    --text: #ededf2;
+    --text-muted: #a0a0aa;
+    --text-dim: #6b6b75;
+    --accent: #7c6cf5;
+    --accent-2: #c084fc;
+    --teal: #06b6d4;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --grad: linear-gradient(135deg, #7c6cf5 0%, #c084fc 100%);
+    --grad-teal: linear-gradient(135deg, #06b6d4 0%, #7c6cf5 100%);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(124, 108, 245, 0.15), transparent),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(192, 132, 252, 0.08), transparent);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  code, .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  /* layout */
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(16px);
+    background: rgba(8, 8, 12, 0.7);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 0;
+  }
+  nav .container { display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+  .logo-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--grad);
+    box-shadow: 0 0 12px rgba(124, 108, 245, 0.6);
+  }
+  nav a { color: var(--text-muted); text-decoration: none; font-size: 14px; margin-left: 24px; transition: color .15s; }
+  nav a:hover { color: var(--text); }
+  .nav-links { display: flex; align-items: center; }
+  @media (max-width: 640px) { .nav-links a:not(.cta) { display: none; } }
+  .cta {
+    background: var(--grad); color: white !important; padding: 8px 16px; border-radius: 8px;
+    font-weight: 500; font-size: 13px;
+  }
+
+  /* hero */
+  header { padding: 100px 0 64px; text-align: center; }
+  .eyebrow {
+    display: inline-block; padding: 6px 14px; border: 1px solid var(--border-strong);
+    border-radius: 999px; font-size: 12px; color: var(--text-muted);
+    margin-bottom: 24px; letter-spacing: .05em; text-transform: uppercase;
+  }
+  h1 {
+    font-size: clamp(36px, 6vw, 64px); line-height: 1.05; font-weight: 700; letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+  h1 .grad-text {
+    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lede { font-size: clamp(16px, 2vw, 20px); color: var(--text-muted); max-width: 720px; margin: 0 auto; }
+
+  /* sections */
+  section { padding: 80px 0; }
+  h2 {
+    font-size: clamp(28px, 4vw, 40px); font-weight: 700; letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  h3 { font-size: 20px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.01em; }
+  .section-lede { color: var(--text-muted); max-width: 720px; margin-bottom: 48px; font-size: 17px; }
+
+  /* phase pipeline */
+  .pipeline {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+    position: relative;
+  }
+  @media (max-width: 900px) { .pipeline { grid-template-columns: 1fr; } }
+
+  .phase {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px 20px; cursor: pointer; transition: all .25s ease;
+    position: relative; overflow: hidden;
+  }
+  .phase::before {
+    content: ''; position: absolute; inset: 0; background: var(--grad); opacity: 0;
+    transition: opacity .25s;
+  }
+  .phase > * { position: relative; }
+  .phase:hover { border-color: var(--border-strong); transform: translateY(-4px); }
+  .phase.active {
+    border-color: transparent;
+    background:
+      linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+      var(--grad) border-box;
+    border: 1.5px solid transparent;
+  }
+  .phase.active .phase-num { background: var(--grad); color: white; }
+  .phase-num {
+    width: 32px; height: 32px; border-radius: 8px; background: var(--bg-elevated);
+    color: var(--text-muted); display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 14px; margin-bottom: 16px; transition: all .25s;
+  }
+  .phase-title { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+  .phase-sub { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+
+  /* phase detail */
+  .phase-detail {
+    margin-top: 32px; background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px;
+  }
+  .phase-detail-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  @media (max-width: 800px) { .phase-detail-inner { grid-template-columns: 1fr; } }
+  .phase-detail-eyebrow {
+    font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--accent-2); margin-bottom: 8px; font-weight: 600;
+  }
+  .phase-detail h3 { font-size: 24px; margin-bottom: 12px; }
+  .phase-detail p { color: var(--text-muted); margin-bottom: 16px; }
+  .phase-detail ul { list-style: none; }
+  .phase-detail li {
+    padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: 8px; margin-bottom: 8px; font-size: 14px;
+  }
+  .phase-detail li.built {
+    border-color: rgba(16, 185, 129, 0.25); background: rgba(16, 185, 129, 0.04);
+  }
+  .phase-detail li.future { border-style: dashed; color: var(--text-dim); }
+  .badge {
+    display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px;
+    border-radius: 999px; margin-right: 8px; letter-spacing: .03em; vertical-align: 1px;
+  }
+  .badge-built { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+  .badge-future { background: rgba(245, 158, 11, 0.12); color: var(--amber); }
+  .badge-prototype { background: rgba(124, 108, 245, 0.15); color: #a78bfa; }
+
+  /* qlik prototype zoom */
+  .arch-diagram {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px;
+    padding: 40px; margin-top: 24px;
+  }
+  .arch-row { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  .arch-row + .arch-row { margin-top: 8px; }
+  .arch-node {
+    flex: 1; min-width: 180px; max-width: 240px;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    padding: 16px 18px; border-radius: 12px; text-align: center;
+  }
+  .arch-node.input { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.08); }
+  .arch-node.router {
+    background: linear-gradient(180deg, rgba(124, 108, 245, 0.15), rgba(124, 108, 245, 0.05));
+    border-color: rgba(124, 108, 245, 0.4); max-width: 100%; flex: 0 1 100%;
+  }
+  .arch-node.output { border-color: var(--green); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.08); }
+  .arch-node.strategy { font-size: 14px; }
+  .arch-node-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .arch-node-sub { font-size: 12px; color: var(--text-dim); }
+  .arch-node-meta {
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+    font-size: 11px; color: var(--text-muted); text-align: left;
+  }
+  .arch-node-meta div { padding: 2px 0; }
+  .arch-arrow {
+    width: 2px; height: 24px; background: linear-gradient(180deg, var(--border-strong), transparent);
+    position: relative; flex: 0 0 auto;
+  }
+  .arch-arrow::after {
+    content: ''; position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%) rotate(45deg);
+    width: 6px; height: 6px; border-right: 2px solid var(--border-strong); border-bottom: 2px solid var(--border-strong);
+  }
+  .router-internals {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px;
+  }
+  @media (max-width: 700px) { .router-internals { grid-template-columns: repeat(2, 1fr); } }
+  .router-internal {
+    background: rgba(8, 8, 12, 0.5); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px; font-size: 12px;
+  }
+  .router-internal .name { font-weight: 600; color: var(--text); display: block; margin-bottom: 2px; }
+  .router-internal .note { color: var(--text-dim); font-size: 11px; }
+
+  /* strategy comparison table */
+  .compare {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px;
+  }
+  @media (max-width: 800px) { .compare { grid-template-columns: 1fr; } }
+  .compare-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
+  }
+  .compare-card .head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .compare-card .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .compare-card.antlr .dot { background: var(--teal); box-shadow: 0 0 12px rgba(6, 182, 212, 0.5); }
+  .compare-card.pattern .dot { background: var(--amber); box-shadow: 0 0 12px rgba(245, 158, 11, 0.5); }
+  .compare-card.llm .dot { background: var(--accent); box-shadow: 0 0 12px rgba(124, 108, 245, 0.5); }
+  .compare-card h4 { font-size: 16px; font-weight: 600; }
+  .compare-row { display: flex; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 13px; }
+  .compare-row:first-of-type { border-top: 0; }
+  .compare-row .label { color: var(--text-dim); width: 60px; flex-shrink: 0; font-size: 12px; }
+  .compare-row .value { color: var(--text); }
+
+  /* refinement loop */
+  .loop-diagram {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px;
+    padding: 40px; margin-top: 24px; position: relative;
+  }
+  .loop-steps {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  }
+  @media (max-width: 800px) { .loop-steps { grid-template-columns: 1fr 1fr; } }
+  .loop-step {
+    background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; position: relative;
+  }
+  .loop-step.built { border-color: rgba(16, 185, 129, 0.3); }
+  .loop-step.planned { border-style: dashed; }
+  .loop-num { font-size: 11px; color: var(--text-dim); font-weight: 600; letter-spacing: .1em; margin-bottom: 8px; }
+  .loop-title { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  .loop-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .loop-tech {
+    margin-top: 12px; font-size: 11px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* stack */
+  .stack {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+  }
+  .stack-item {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; transition: border-color .2s;
+  }
+  .stack-item:hover { border-color: var(--border-strong); }
+  .stack-item .cat { font-size: 11px; color: var(--text-dim); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 4px; }
+  .stack-item .tech { font-weight: 600; font-size: 14px; }
+
+  /* footer */
+  footer { padding: 60px 0 40px; border-top: 1px solid var(--border); margin-top: 80px; text-align: center; color: var(--text-dim); font-size: 14px; }
+  footer a { color: var(--text-muted); text-decoration: none; }
+  footer a:hover { color: var(--text); }
+
+  /* small */
+  .pause-callout {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.06), rgba(124, 108, 245, 0.06));
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    border-radius: 16px; padding: 32px; margin-top: 48px;
+  }
+  .pause-callout h3 { color: var(--amber); margin-bottom: 8px; }
+  .pause-callout p { color: var(--text-muted); }
+  .pause-callout p + p { margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="logo"><span class="logo-dot"></span>Tollera</div>
+    <div class="nav-links">
+      <a href="#platform">Platform</a>
+      <a href="#prototype">Qlik Prototype</a>
+      <a href="#refinement">Self-Improvement</a>
+      <a href="slides.html">Slides</a>
+      <a href="../demo/index.html" class="cta">Try the demo →</a>
+    </div>
+  </div>
+</nav>
+
+<header>
+  <div class="container">
+    <div class="eyebrow">Architecture</div>
+    <h1>
+      An AI-native platform for<br />
+      <span class="grad-text">enterprise business logic</span>
+    </h1>
+    <p class="lede">
+      Five phases, from extraction to translation. This page walks through the full Tollera platform vision, then zooms into the Qlik prototype that proved the architecture works on the hardest BI script language in the wild.
+    </p>
+  </div>
+</header>
+
+<section id="platform">
+  <div class="container">
+    <h2>The Tollera platform — five phases</h2>
+    <p class="section-lede">
+      Click a phase to dig in. Phase&nbsp;2 (Logic Parsing) is the focus of the prototype in this repo — the architectural choices below propagate everywhere else.
+    </p>
+
+    <div class="pipeline" id="pipeline">
+      <div class="phase" data-phase="1">
+        <div class="phase-num">1</div>
+        <div class="phase-title">Extraction</div>
+        <div class="phase-sub">Connect to BI platforms, pull scripts, expressions, models, lineage.</div>
+      </div>
+      <div class="phase active" data-phase="2">
+        <div class="phase-num">2</div>
+        <div class="phase-title">Logic Parsing</div>
+        <div class="phase-sub">Convert platform-specific logic into a technology-agnostic IR.</div>
+      </div>
+      <div class="phase" data-phase="3">
+        <div class="phase-num">3</div>
+        <div class="phase-title">AI Interpretation</div>
+        <div class="phase-sub">Explain calcs in business language, generate docs, detect redundancy.</div>
+      </div>
+      <div class="phase" data-phase="4">
+        <div class="phase-num">4</div>
+        <div class="phase-title">Knowledge Graph</div>
+        <div class="phase-sub">Searchable repository of rules, KPIs, lineage, dependencies.</div>
+      </div>
+      <div class="phase" data-phase="5">
+        <div class="phase-num">5</div>
+        <div class="phase-title">Translation</div>
+        <div class="phase-sub">Automated Qlik → Snowflake, Power BI → dbt, legacy → modern.</div>
+      </div>
+    </div>
+
+    <div class="phase-detail" id="phase-detail">
+      <!-- populated by JS -->
+    </div>
+  </div>
+</section>
+
+<section id="prototype">
+  <div class="container">
+    <div class="eyebrow" style="margin-bottom: 16px;">Phase 2 — Logic Parsing</div>
+    <h2>Inside the Qlik prototype</h2>
+    <p class="section-lede">
+      Qlik Sense has arguably the most complex load-script syntax of any major BI tool — variable interpolation, dollar-sign expansion, qualify/unqualify, set analysis, resident loads with chained joins, partial reload semantics. <strong>No single parsing strategy handles it.</strong> So the prototype routes each chunk of a script to the strategy most likely to succeed on it.
+    </p>
+
+    <div class="arch-diagram">
+      <div class="arch-row">
+        <div class="arch-node input">
+          <div class="arch-node-title">Qlik load script</div>
+          <div class="arch-node-sub">.qvs file</div>
+        </div>
+      </div>
+      <div class="arch-row"><div class="arch-arrow"></div></div>
+
+      <div class="arch-row">
+        <div class="arch-node router">
+          <div class="arch-node-title">Pattern Recognition Router</div>
+          <div class="arch-node-sub">Chunks the script, classifies each chunk, picks the best parser per chunk</div>
+          <div class="router-internals">
+            <div class="router-internal">
+              <span class="name">ChunkExtractor</span>
+              <span class="note">Statement &amp; block boundaries</span>
+            </div>
+            <div class="router-internal">
+              <span class="name">PatternClassifier</span>
+              <span class="note">Regex + keyword + context</span>
+            </div>
+            <div class="router-internal">
+              <span class="name">ContextTracker</span>
+              <span class="note">Vars, tables, scope</span>
+            </div>
+            <div class="router-internal">
+              <span class="name">StrategySelector</span>
+              <span class="note">Confidence-based routing</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="arch-row"><div class="arch-arrow"></div></div>
+
+      <div class="arch-row">
+        <div class="arch-node strategy">
+          <div class="arch-node-title">🔵 ANTLR Grammar</div>
+          <div class="arch-node-sub">Exact, fast</div>
+          <div class="arch-node-meta">
+            <div>QlikLexer.g4</div>
+            <div>QlikParser.g4</div>
+            <div>AST builder + lineage</div>
+          </div>
+        </div>
+        <div class="arch-node strategy">
+          <div class="arch-node-title">🟡 Pattern Matcher</div>
+          <div class="arch-node-sub">Templates, idioms</div>
+          <div class="arch-node-meta">
+            <div>YAML pattern registry</div>
+            <div>Regex + keywords</div>
+            <div>Confidence weighting</div>
+          </div>
+        </div>
+        <div class="arch-node strategy">
+          <div class="arch-node-title">🟣 RAG-Grounded LLM</div>
+          <div class="arch-node-sub">Ambiguous code</div>
+          <div class="arch-node-meta">
+            <div>ChromaDB vector store</div>
+            <div>all-MiniLM-L6-v2</div>
+            <div>Gemini 1.5 Flash</div>
+          </div>
+        </div>
+      </div>
+      <div class="arch-row"><div class="arch-arrow"></div></div>
+
+      <div class="arch-row">
+        <div class="arch-node output">
+          <div class="arch-node-title">Parsing Coordinator</div>
+          <div class="arch-node-sub">Standardized JSON • Lineage • Semantics</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="compare-card antlr">
+        <div class="head"><span class="dot"></span><h4>ANTLR Grammar</h4></div>
+        <div class="compare-row"><span class="label">Wins on</span><span class="value">Well-formed LOAD, SET, STORE — anything covered by grammar</span></div>
+        <div class="compare-row"><span class="label">Loses on</span><span class="value">Variable interpolation, dollar-sign expansion, malformed scripts</span></div>
+        <div class="compare-row"><span class="label">Cost</span><span class="value">Free, fast</span></div>
+      </div>
+      <div class="compare-card pattern">
+        <div class="head"><span class="dot"></span><h4>Pattern Matcher</h4></div>
+        <div class="compare-row"><span class="label">Wins on</span><span class="value">Repetitive templates, common idioms, RESIDENT loads</span></div>
+        <div class="compare-row"><span class="label">Loses on</span><span class="value">Novel constructs, complex set analysis</span></div>
+        <div class="compare-row"><span class="label">Cost</span><span class="value">Free, very fast</span></div>
+      </div>
+      <div class="compare-card llm">
+        <div class="head"><span class="dot"></span><h4>RAG-Grounded LLM</h4></div>
+        <div class="compare-row"><span class="label">Wins on</span><span class="value">Ambiguity, complex expressions, anything grammar/patterns miss</span></div>
+        <div class="compare-row"><span class="label">Loses on</span><span class="value">Whole-script scale; needs RAG grounding to avoid hallucination</span></div>
+        <div class="compare-row"><span class="label">Cost</span><span class="value">Tokens, slower</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="refinement">
+  <div class="container">
+    <div class="eyebrow" style="margin-bottom: 16px;">The self-improving twist</div>
+    <h2>AI-assisted grammar refinement</h2>
+    <p class="section-lede">
+      The hardest part of maintaining an ANTLR grammar for a real language is the long tail of malformed scripts and undocumented edge cases. The prototype builds a <strong>second AI loop</strong> to maintain the grammar itself — error in, validated grammar fix out.
+    </p>
+
+    <div class="loop-diagram">
+      <div class="loop-steps">
+        <div class="loop-step built">
+          <div class="loop-num">STEP 01 — BUILT</div>
+          <div class="loop-title">Error detection &amp; aggregation</div>
+          <div class="loop-desc">Run the current Qlik parser against the .qvs test suite. Custom ANTLR error listener captures structured errors.</div>
+          <div class="loop-tech">process_parse_errors.py</div>
+        </div>
+        <div class="loop-step built">
+          <div class="loop-num">STEP 02 — BUILT</div>
+          <div class="loop-title">Dual-RAG diagnosis</div>
+          <div class="loop-desc">Query qlik_docs + antlr_syntax_docs collections in ChromaDB. Build a prompt for Gemini 1.5 Pro with error info + retrieved context + grammar snippet.</div>
+          <div class="loop-tech">diagnose_and_suggest.py</div>
+        </div>
+        <div class="loop-step built">
+          <div class="loop-num">STEP 03 — BUILT</div>
+          <div class="loop-title">Snippet validation</div>
+          <div class="loop-desc">Run the proposed rule fix through the antlr-4.13.2 JAR in a minimal grammar wrapper. Reject if syntactically invalid. Output a validated fix JSON.</div>
+          <div class="loop-tech">validate_suggestion.py</div>
+        </div>
+        <div class="loop-step planned">
+          <div class="loop-num">STEP 04 — PLANNED</div>
+          <div class="loop-title">Apply, regenerate, regress</div>
+          <div class="loop-desc">Grammar index → automated rule replacement → ANTLR code regen → full regression test. Closes the loop. Never built (see pause point).</div>
+          <div class="loop-tech">apply_structured_fix.py</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pause-callout">
+      <h3>Why this paused in 2023</h3>
+      <p>
+        <strong>1.</strong> The strategy selector needed labeled ground truth — a corpus of real-world Qlik scripts with verified parses — to learn which strategy wins on which chunk type. That's a data-curation problem requiring a team, not a solo build problem.
+      </p>
+      <p>
+        <strong>2.</strong> Mid-build, Anthropic released foundation-model code translation capabilities (Claude Code) that essentially commoditized the layer I was hand-building. The build-vs-buy math flipped. The right design now layers Tollera <em>on top of</em> foundation-model tools rather than competing with them — focusing platform work on extraction, the cross-platform IR, the knowledge graph, and governance, where the durable enterprise value lives.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="stack">
+  <div class="container">
+    <h2>Stack</h2>
+    <p class="section-lede">Everything in the prototype runs locally with open-source components plus the Gemini API for the RAG-grounded interpretation strategy.</p>
+    <div class="stack">
+      <div class="stack-item"><div class="cat">Parser</div><div class="tech">ANTLR 4.13.2</div></div>
+      <div class="stack-item"><div class="cat">Runtime</div><div class="tech">Python 3.12</div></div>
+      <div class="stack-item"><div class="cat">Vector DB</div><div class="tech">ChromaDB</div></div>
+      <div class="stack-item"><div class="cat">Embeddings</div><div class="tech">all-MiniLM-L6-v2</div></div>
+      <div class="stack-item"><div class="cat">LLM</div><div class="tech">Gemini 1.5 Pro / Flash</div></div>
+      <div class="stack-item"><div class="cat">Orchestration</div><div class="tech">LangChain</div></div>
+      <div class="stack-item"><div class="cat">Pattern Registry</div><div class="tech">YAML + Regex</div></div>
+      <div class="stack-item"><div class="cat">Demo UI</div><div class="tech">Vanilla HTML/JS</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    Designed and built by <a href="https://github.com/ryanpatrick0">Ryan Patrick</a> · 2023 prototype, 2026 portfolio refresh<br />
+    <a href="../README.md">Back to README</a> · <a href="slides.html">View slides</a> · <a href="../demo/index.html">Try the demo</a>
+  </div>
+</footer>
+
+<script>
+  const phaseData = {
+    1: {
+      eyebrow: 'Phase 1',
+      title: 'Extraction',
+      desc: 'Connectors pull scripts, expressions, measures, models, and lineage metadata from the source platforms. This is the connectivity layer — credentials, API quotas, incremental sync, dialect detection.',
+      built: [],
+      planned: ['Qlik Sense Enterprise + Cloud', 'Power BI (PBIT/PBIX)', 'Tableau (TWB/TWBX)', 'SAP BusinessObjects', 'ETL tools (Informatica, Talend)', 'Data warehouses (lineage seed)']
+    },
+    2: {
+      eyebrow: 'Phase 2 — The focus of this repo',
+      title: 'Logic Parsing',
+      desc: 'Convert platform-specific logic into a technology-agnostic intermediate representation. This is where the multi-strategy architecture lives — ANTLR for what it does well, pattern matching for templates, RAG-grounded LLM for ambiguity.',
+      built: ['Pattern Recognition Router', 'Chunk Extractor + Pattern Classifier', 'Context Tracker (vars, tables, scope)', 'Strategy Selector w/ fallbacks', 'ANTLR Qlik grammar (Lexer + Parser)', 'RAG handler + parser wrapper', 'AI grammar refinement (front half)'],
+      planned: ['Cross-platform intermediate representation', 'Strategy selector trained on ground truth', 'Power BI / Tableau parsers', 'Expert system rules layer']
+    },
+    3: {
+      eyebrow: 'Phase 3',
+      title: 'AI Interpretation',
+      desc: 'Turn parsed expressions into business meaning. Instead of <code>Sum(Sales)/Count(Distinct CustomerID)</code>, the platform explains: "Average revenue per customer during the selected reporting period." Generates both technical and business-facing documentation. Detects redundant logic across the enterprise.',
+      built: ['LLM interpretation pattern (prototyped via RAG handler)'],
+      planned: ['Business-language explanations', 'Auto-generated technical + business docs', 'Cross-system redundancy detection', 'KPI definition normalization', 'Suggested optimizations']
+    },
+    4: {
+      eyebrow: 'Phase 4',
+      title: 'Enterprise Knowledge Graph',
+      desc: 'A searchable repository of every business rule, KPI, lineage path, and dependency in the organization. Natural-language Q&amp;A. The "system of record" for business logic — sibling to data catalogs and lineage tools.',
+      built: [],
+      planned: ['Graph schema for rules + KPIs + lineage', 'Natural-language Q&amp;A interface', 'Impact analysis ("what breaks if we drop X?")', 'Governance / approval workflows', 'KPI consistency reporting']
+    },
+    5: {
+      eyebrow: 'Phase 5',
+      title: 'Translation &amp; Modernization',
+      desc: 'Translate logic from legacy BI tools into modern data platforms. Move business logic closer to governed data layers (Snowflake, dbt, Databricks) instead of recreating it manually during a migration. The differentiating layer in the 2026+ landscape: <strong>this is where Tollera would layer on top of foundation models</strong> rather than build the translation engine from scratch.',
+      built: [],
+      planned: ['Qlik → Snowflake / dbt', 'Power BI → ETL / semantic layer', 'Legacy BI → modern data platform', 'Foundation-model translation (Claude Code et al.)', 'Translation diffing &amp; reviewer workflow']
+    }
+  };
+
+  const phases = document.querySelectorAll('.phase');
+  const detail = document.getElementById('phase-detail');
+
+  function renderPhase(n) {
+    const d = phaseData[n];
+    let html = `
+      <div class="phase-detail-inner">
+        <div>
+          <div class="phase-detail-eyebrow">${d.eyebrow}</div>
+          <h3>${d.title}</h3>
+          <p>${d.desc}</p>
+        </div>
+        <div>
+          <ul>`;
+    d.built.forEach(item => {
+      html += `<li class="built"><span class="badge badge-built">BUILT</span>${item}</li>`;
+    });
+    d.planned.forEach(item => {
+      html += `<li class="future"><span class="badge badge-future">FUTURE</span>${item}</li>`;
+    });
+    html += `</ul></div></div>`;
+    detail.innerHTML = html;
+  }
+
+  phases.forEach(p => {
+    p.addEventListener('click', () => {
+      phases.forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      renderPhase(p.dataset.phase);
+    });
+  });
+
+  renderPhase(2);
+</script>
+
+</body>
+</html>

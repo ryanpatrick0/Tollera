@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+
+# Virtual envs
+venv/
+.venv/
+new_antlr_venv/
+env/
+
+# Secrets
+.env
+.env.local
+*.key
+GeminiKey.txt
+*ApiKey*.txt
+
+# Vector store binaries
+chroma_db/
+*.parquet
+*.sqlite3
+
+# ANTLR generated runtime (regenerate from .g4 sources)
+*.interp
+*.tokens
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs / output artifacts
+*.log
+output/
+backup/

@@ -1,0 +1,16 @@
+// Simple Qlik script with basic LOAD and variable
+SET vDataPath = 'data/sales/';
+
+LOAD 
+    OrderID,
+    CustomerID,
+    OrderDate,
+    Amount
+FROM $(vDataPath)orders.csv
+(txt, codepage is 1252, embedded labels, delimiter is ',', msq);
+
+// Create a simple calculation
+SET vTotalOrders = NoOfRows('Orders');
+
+// Store the results
+STORE Orders INTO orders_processed.qvx;

@@ -1,0 +1,385 @@
+# Root metadata
+file_version: '2.2'  # Version of this YAML structure/definitions
+description: 'Registry of patterns for Qlik Script parsing strategies. Enhanced based on review.'
+# Default Qlik compatibility if not specified per pattern. Adjust as needed.
+default_qlik_version_compatibility: 'QlikSense November 2024 / QV12+'  # Example
+
+# Optional: Define reusable anchors for common weights
+common_weights: &default_weights
+  regex_match: 0.7
+  keyword_match: 0.2
+  context_match: 0.1
+
+patterns:
+
+  # --- Section: Script Control & Metadata ---
+  - name: set_statement
+    pattern_version: '1.2' # Updated version
+    type: SET
+    description: 'Defines a SET variable assignment.'
+    regex_patterns:
+      - "^\\s*(?i)\\bSET\\s+([\\w.]+)\\s*=\\s*(.*);?" # Matches SET var = value ;
+    keywords:
+      - SET
+    confidence_weights: *default_weights
+    preferred_strategy: "PATTERN" # Simple enough for pattern matching
+    tags:
+      - Variable
+      - Assignment
+      - Control
+    complexity: simple
+    capture_groups:
+      variable_name: 1
+      variable_value: 2
+
+  - name: let_statement
+    pattern_version: '1.2' # Updated version
+    type: LET
+    description: 'Defines a LET variable assignment (evaluates expression).'
+    regex_patterns:
+      - "^\\s*(?i)\\bLET\\s+([\\w.]+)\\s*=\\s*(.*);?" # Matches LET var = expression ;
+    keywords:
+      - LET
+    confidence_weights: *default_weights
+    preferred_strategy: "PATTERN" # Value might need evaluation later, but statement is simple
+    tags:
+      - Variable
+      - Assignment
+      - Control
+      - Evaluation
+    complexity: simple
+    capture_groups:
+      variable_name: 1
+      expression: 2
+
+  - name: trace_statement
+    pattern_version: '1.1'
+    type: TRACE
+    description: 'Outputs a message to the script log.'
+    regex_patterns:
+      - "(?i)^\\s*\\bTRACE\\b\\s+(.*);?"
+    keywords:
+      - TRACE
+    confidence_weights: *default_weights
+    preferred_strategy: "PATTERN"
+    tags:
+      - Debugging
+      - Logging
+    complexity: simple
+    capture_groups:
+      message_expression: 1
+
+  - name: comment_rem_statement # Added for REM comments if not handled by lexer skip
+    pattern_version: '1.0'
+    type: COMMENT_REM
+    description: 'Identifies a REM comment line.'
+    regex_patterns:
+      - "(?i)^\\s*\\bREM\\b.*" # Matches lines starting with REM (optional whitespace)
+    keywords:
+      - REM
+    confidence_weights:
+      regex_match: 0.9
+      keyword_match: 0.1
+    preferred_strategy: "SKIP" # Or PATTERN if comments need to be stored
+    tags:
+      - Comment
+      - Metadata
+    complexity: very_simple
+
+  - name: sleep_statement # Added
+    pattern_version: '1.0'
+    type: SLEEP
+    description: 'Pauses script execution.'
+    regex_patterns:
+      - "(?i)^\\s*\\bSLEEP\\b\\s+(\\d+)\\s*;?" # Captures milliseconds
+    keywords:
+      - SLEEP
+    confidence_weights: *default_weights
+    preferred_strategy: "PATTERN"
+    tags:
+      - Control
+      - Timing
+    complexity: simple
+    capture_groups:
+      milliseconds: 1
+
+  - name: exit_script_statement # Added
+    pattern_version: '1.0'
+    type: EXIT_SCRIPT
+    description: 'Exits the script execution, possibly conditionally.'
+    regex_patterns:
+      - "(?i)^\\s*\\bEXIT\\s+SCRIPT\\b(?:\\s+(?:WHEN|UNLESS)\\s+.*?)?\\s*;?" # Basic structure
+    keywords:
+      - EXIT
+      - SCRIPT
+      - WHEN
+      - UNLESS
+    confidence_weights:
+      regex_match: 0.6
+      keyword_match: 0.4
+    preferred_strategy: "PATTERN" # Condition might need deeper parse
+    tags:
+      - Control Flow
+      - Exit
+    complexity: simple # Condition can add complexity
+
+  # --- Section: Connection Statements ---
+  - name: connect_statement
+    pattern_version: '1.1'
+    type: CONNECT
+    description: 'Establishes a connection to a data source.'
+    regex_patterns:
+      - "(?i)^\\s*\\bCONNECT\\b\\s+TO\\s+.*?;?" # Very generic, needs refinement if details needed here
+    keywords:
+      - CONNECT
+      - TO
+    confidence_weights: *default_weights
+    preferred_strategy: "EXPERT" # Connection strings can be complex
+    tags:
+      - Data Source
+      - Connection
+    complexity: medium
+
+  - name: disconnect_statement
+    pattern_version: '1.1'
+    type: DISCONNECT
+    description: 'Closes the current data source connection.'
+    regex_patterns:
+      - "(?i)^\\s*\\bDISCONNECT\\b\\s*;?"
+    keywords:
+      - DISCONNECT
+    confidence_weights:
+      regex_match: 0.9
+      keyword_match: 0.1
+    preferred_strategy: "PATTERN"
+    tags:
+      - Data Source
+      - Connection
+    complexity: simple
+
+  # --- Section: Table and Field Operations ---
+  - name: drop_table_statement
+    pattern_version: '1.2' # Updated version
+    type: DROP_TABLE
+    description: 'Removes one or more tables from the data model.'
+    regex_patterns:
+      # Captures DROP TABLE table_name ; or DROP TABLES table1, table2 ;
+      - "(?i)^\\s*\\bDROP\\s+TABLE(?:S)?\\s+((?:[\\w\\.\\[\\]\"]+\\s*,\\s*)*[\\w\\.\\[\\]\"]+)\\s*;?"
+    keywords:
+      - DROP
+      - TABLE
+      - TABLES
+    confidence_weights: *default_weights
+    preferred_strategy: "PATTERN"
+    tags:
+      - Data Model
+      - Schema Change
+      - Drop
+    complexity: simple
+    capture_groups:
+      table_names: 1 # Comma-separated list
+
+  - name: drop_field_statement # Added specific pattern
+    pattern_version: '1.0'
+    type: DROP_FIELD
+    description: 'Removes a field from previously loaded tables.'
+    regex_patterns:
+      # Captures DROP FIELD field_name ;
+      - "(?i)^\\s*\\bDROP\\s+FIELD\\s+([\\w\\.\\[\\]\"]+)\\s*;?"
+    keywords:
+      - DROP
+      - FIELD
+    confidence_weights: *default_weights
+    preferred_strategy: "PATTERN"
+    tags:
+      - Data Model
+      - Schema Change
+      - Drop
+    complexity: simple
+    capture_groups:
+      field_name: 1
+
+  - name: drop_fields_statement # Added specific pattern
+    pattern_version: '1.0'
+    type: DROP_FIELDS
+    description: 'Removes multiple fields from previously loaded tables.'
+    regex_patterns:
+      # Captures DROP FIELDS field1, field2 ;
+      - "(?i)^\\s*\\bDROP\\s+FIELDS\\s+((?:[\\w\\.\\[\\]\"]+\\s*,\\s*)*[\\w\\.\\[\\]\"]+)\\s*;?"
+    keywords:
+      - DROP
+      - FIELDS
+    confidence_weights: *default_weights
+    preferred_strategy: "PATTERN"
+    tags:
+      - Data Model
+      - Schema Change
+      - Drop
+    complexity: simple
+    capture_groups:
+      field_names: 1 # Comma-separated list
+
+  - name: qualify_statement
+    pattern_version: '1.1'
+    type: QUALIFY
+    description: 'Prefixes field names with their table name.'
+    regex_patterns:
+      - "(?i)^\\s*\\bQUALIFY\\b\\s+.*?;?" # Captures QUALIFY * ; or QUALIFY field1, field2 ;
+    keywords:
+      - QUALIFY
+    confidence_weights: *default_weights
+    preferred_strategy: "PATTERN" # Field list might need deeper parse if complex
+    tags:
+      - Data Model
+      - Naming
+      - Qualify
+    complexity: simple
+
+  - name: unqualify_statement
+    pattern_version: '1.1'
+    type: UNQUALIFY
+    description: 'Removes table name prefixes from field names.'
+    regex_patterns:
+      - "(?i)^\\s*\\bUNQUALIFY\\b\\s+.*?;?" # Captures UNQUALIFY * ; or UNQUALIFY field1, field2 ;
+    keywords:
+      - UNQUALIFY
+    confidence_weights: *default_weights
+    preferred_strategy: "PATTERN" # Field list might need deeper parse
+    tags:
+      - Data Model
+      - Naming
+      - Unqualify
+    complexity: simple
+
+  - name: binary_statement # Added
+    pattern_version: '1.0'
+    type: BINARY
+    description: 'Loads data model from another QVW/QVF file.'
+    regex_patterns:
+      # Captures BINARY 'filepath.qvf' ; or BINARY [filepath];
+      - "(?i)^\\s*\\bBINARY\\s+([\\[\\'].*?[\\]\\'])\\s*;?"
+    keywords:
+      - BINARY
+    confidence_weights: *default_weights
+    preferred_strategy: "PATTERN" # Path extraction is simple
+    tags:
+      - Data Loading
+      - Binary Load
+    complexity: simple
+    capture_groups:
+      file_path: 1
+
+  # --- Section: Mapping Statements ---
+  - name: map_statement
+    pattern_version: '1.1'
+    type: MAP
+    description: 'Defines a mapping table to be used with ApplyMap.'
+    # Original regex seems okay, but generally mapping loads are complex
+    regex_patterns:
+      - "(?i)^\\s*\\bMAP\\s+.*?\\bUSING\\b"
+    keywords:
+      - MAP
+      - USING
+    confidence_weights: *default_weights
+    preferred_strategy: "EXPERT" # Often involves preceding LOAD, needs context
+    tags:
+      - Mapping
+      - Transformation
+    complexity: medium
+
+  - name: unmap_statement
+    pattern_version: '1.1'
+    type: UNMAP
+    description: 'Disables field value mapping.'
+    regex_patterns:
+      - "(?i)^\\s*\\bUNMAP\\b\\s*;?" # UNMAP doesn't take arguments usually
+    keywords:
+      - UNMAP
+    confidence_weights:
+      regex_match: 0.9
+      keyword_match: 0.1
+    preferred_strategy: "PATTERN"
+    tags:
+      - Mapping
+      - Transformation
+    complexity: simple
+
+  # --- Section: Tag Statements ---
+  - name: tag_statement
+    pattern_version: '1.1'
+    type: TAG
+    description: 'Applies tags to specified fields.'
+    regex_patterns:
+      # Captures TAG FIELD fld USING 'tag'; TAG FIELDS f1,f2 USING 'tag';
+      - "(?i)^\\s*\\bTAG\\s+(?:FIELD|FIELDS)\\s+.*?\\bUSING\\b\\s+.*?;?"
+    keywords:
+      - TAG
+      - FIELD
+      - FIELDS
+      - USING
+    confidence_weights: *default_weights
+    preferred_strategy: "PATTERN" # Field/Tag list might need deeper parse
+    tags:
+      - Metadata
+      - Tagging
+    complexity: simple
+
+  - name: untag_statement
+    pattern_version: '1.1'
+    type: UNTAG
+    description: 'Removes tags from specified fields.'
+    regex_patterns:
+      # Captures UNTAG FIELD fld USING 'tag'; UNTAG FIELDS f1,f2 USING 'tag';
+      - "(?i)^\\s*\\bUNTAG\\s+(?:FIELD|FIELDS)\\s+.*?\\bUSING\\b\\s+.*?;?"
+    keywords:
+      - UNTAG
+      - FIELD
+      - FIELDS
+      - USING
+    confidence_weights: *default_weights
+    preferred_strategy: "PATTERN"
+    tags:
+      - Metadata
+      - Tagging
+    complexity: simple
+
+  # --- Section: Load Statement Classifiers (Optional - if needed for router) ---
+  - name: load_inline_classifier
+    pattern_version: '1.0'
+    type: LOAD_CLASSIFIER
+    description: 'Identifies a LOAD statement likely containing INLINE data.'
+    regex_patterns:
+      - "(?i)^\\s*(?:\\w+\\s*:\\s*)?(?:\\b(?:MAPPING|ADD|REPLACE|BUFFER)\\s+)?(?:\\b(?:LEFT|RIGHT|INNER|OUTER)?\\s*(?:JOIN|KEEP)|CONCATENATE)\\s*\\(.*\\)\\s*]?\\bLOAD\\b.*?\\bINLINE\\b"
+    keywords:
+      - LOAD
+      - INLINE
+    confidence_weights:
+       regex_match: 0.8 # Inline keyword is strong indicator
+       keyword_match: 0.2
+    preferred_strategy: "DELEGATE_TO_ANTLR" # Or "EXPERT" if ANTLR is the expert
+    tags:
+      - Data Loading
+      - Inline
+      - Classification
+    complexity: medium # Regex is complex
+
+  - name: load_resident_classifier
+    pattern_version: '1.0'
+    type: LOAD_CLASSIFIER
+    description: 'Identifies a LOAD statement likely loading from RESIDENT table.'
+    regex_patterns:
+      - "(?i)^\\s*(?:\\w+\\s*:\\s*)?(?:\\b(?:MAPPING|ADD|REPLACE|BUFFER)\\s+)?(?:\\b(?:LEFT|RIGHT|INNER|OUTER)?\\s*(?:JOIN|KEEP)|CONCATENATE)\\s*\\(.*\\)\\s*]?\\bLOAD\\b.*?\\bRESIDENT\\b"
+    keywords:
+      - LOAD
+      - RESIDENT
+    confidence_weights:
+       regex_match: 0.8 # Resident keyword is strong indicator
+       keyword_match: 0.2
+    preferred_strategy: "DELEGATE_TO_ANTLR" # Or "EXPERT"
+    tags:
+      - Data Loading
+      - Resident
+      - Classification
+    complexity: medium
+
+# Add other patterns as needed (e.g., SUB/ENDSUB, specific control flows)

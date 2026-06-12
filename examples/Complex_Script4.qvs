@@ -1,0 +1,110 @@
+// Complex Qlik Script with various pattern types
+// This script contains examples of all the pattern types mentioned in requirements
+
+// Variable declarations
+SET vDataPath = 'lib://Data/';
+SET vCountry = 'USA';
+SET vYear = 2023;
+SET vDateFormat = 'MM/DD/YYYY';
+
+// Include statement
+$(Include=config/settings.qvs);
+
+// Basic LOAD from file
+Sales:
+LOAD 
+    OrderID,
+    CustomerID,
+    ProductID,
+    Quantity,
+    Price,
+    Quantity * Price as Revenue,
+    Date(OrderDate) as OrderDate
+FROM $(vDataPath)sales.qvd (qvd);
+
+// LOAD with SET ANALYSIS in expressions
+AnalyzedSales:
+LOAD
+    OrderID,
+    CustomerID,
+    ProductID,
+    Quantity,
+    Price,
+    Revenue,
+    OrderDate,
+    Sum({<Country={'USA'}>} Revenue) as USRevenue,
+    Sum({<Country={'Canada'}>} Revenue) as CanadaRevenue
+RESIDENT Sales;
+
+// INLINE LOAD example
+Categories:
+LOAD * INLINE [
+    CategoryID, CategoryName, Department
+    1, 'Electronics', 'Tech'
+    2, 'Clothing', 'Apparel'
+    3, 'Food', 'Grocery'
+    4, 'Books', 'Media'
+];
+
+// Products table
+Products:
+LOAD 
+    ProductID,
+    ProductName,
+    CategoryID,
+    UnitPrice,
+    StockQuantity
+FROM $(vDataPath)products.csv (txt, delimiter is ',', embedded labels);
+
+// CROSSTABLE example
+MonthlySales:
+LOAD * CROSSTABLE(Month, Sales) 
+FROM $(vDataPath)monthly_sales.xlsx (ooxml, embedded labels, table is Sheet1);
+
+// GENERIC LOAD example
+RawData:
+GENERIC LOAD 
+    Field1,
+    Field2,
+    Field3
+FROM $(vDataPath)raw_data.txt;
+
+// QUALIFY/UNQUALIFY statements
+QUALIFY *;
+UNQUALIFY OrderID, CustomerID, ProductID;
+
+// Complex RESIDENT LOAD with multiple JOINs
+SalesDetail:
+LOAD
+    Sales.OrderID,
+    Sales.OrderDate,
+    Customers.CustomerName,
+    Products.ProductName,
+    Categories.CategoryName,
+    Sales.Quantity,
+    Sales.Price,
+    Sales.Revenue
+RESIDENT Sales
+LEFT JOIN (Customers) ON Sales.CustomerID = Customers.CustomerID
+LEFT JOIN (Products) ON Sales.ProductID = Products.ProductID
+LEFT JOIN (Categories) ON Products.CategoryID = Categories.CategoryID
+WHERE Customers.Country = $(vCountry)
+AND Year(Sales.OrderDate) = $(vYear);
+
+// IF statement example
+IF ($(vYear) > 2020) THEN
+    SET vDataSet = 'Modern';
+ELSE
+    SET vDataSet = 'Historical';
+ENDIF;
+
+// STORE operations
+STORE SalesDetail INTO $(vDataPath)output/sales_detail.qvd (qvd);
+STORE SalesDetail INTO [$(vDataPath)output/sales_detail.csv] (txt, delimiter is ',');
+
+// DROP TABLE statements
+DROP TABLE Sales;
+DROP TABLES Categories, RawData;
+
+// Buffer example (QlikView specific)
+BUFFER (Products) INTO $(vDataPath)buffer/products_buffered.qvd;

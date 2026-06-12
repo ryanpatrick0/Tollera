@@ -1,0 +1,78 @@
+// Complex test script with variables, resident loads, where clauses
+    SET vCutoffDate = '2022-01-01';
+    SET vTaxRate = 0.1;
+    
+    // First load from source
+    Products:
+    LOAD
+        ProductID,
+        ProductName,
+        CategoryID,
+        UnitPrice,
+        UnitPrice * (1 + $(vTaxRate)) as PriceWithTax
+    FROM 'Products.csv'
+    WHERE IsActive = 1;
+    
+    // Customer data
+    Customers:
+    LOAD
+        CustomerID,
+        CompanyName,
+        Country,
+        Region
+    FROM 'Customers.xlsx'
+    WHERE Country = 'USA' OR Country = 'Canada';
+    
+    // Orders with join
+    Orders:
+    LOAD
+        OrderID,
+        CustomerID,
+        OrderDate,
+        TotalAmount,
+        IF(OrderDate >= $(vCutoffDate), 'Current', 'Archive') as PeriodType
+    FROM 'Orders.qvd'
+    WHERE OrderDate >= '2021-01-01';
+    
+    // Order details
+    OrderDetail:
+    LOAD
+        OrderID,
+        ProductID,
+        Quantity,
+        UnitPrice,
+        Quantity * UnitPrice as LineTotal
+    FROM 'OrderDetails.csv';
+    
+    // Create summary table with multiple transformations
+    OrderSummary:
+    LOAD
+        o.OrderID,
+        o.CustomerID,
+        c.CompanyName,
+        o.OrderDate,
+        o.TotalAmount,
+        SUM(d.LineTotal) as CalculatedTotal,
+        COUNT(d.ProductID) as ProductCount,
+        o.TotalAmount - SUM(d.LineTotal) as DiscountAmount
+    RESIDENT Orders o
+    JOIN (Customers c) ON o.CustomerID = c.CustomerID
+    JOIN (OrderDetail d) ON o.OrderID = d.OrderID
+    WHERE o.TotalAmount > 0
+    GROUP BY o.OrderID, o.CustomerID, c.CompanyName, o.OrderDate, o.TotalAmount;
+    
+    // Create product stats
+    ProductStats:
+    LOAD
+        p.ProductID,
+        p.ProductName,
+        p.PriceWithTax,
+        SUM(d.Quantity) as TotalQuantity,
+        SUM(d.LineTotal) as TotalSales,
+        AVG(d.UnitPrice) as AveragePrice,
+        COUNT(DISTINCT o.CustomerID) as CustomerCount
+    RESIDENT Products p
+    LEFT JOIN (OrderDetail d) ON p.ProductID = d.ProductID
+    LEFT JOIN (Orders o) ON d.OrderID = o.OrderID
+    GROUP BY p.ProductID, p.ProductName, p.PriceWithTax;
+    
