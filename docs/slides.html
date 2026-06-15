@@ -6,180 +6,449 @@
 <title>Tollera — Workflow Slides</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css" />
 <style>
   :root {
-    --bg: #08080c;
-    --bg-elevated: #101015;
-    --bg-card: #13131a;
-    --border: #27272f;
-    --border-strong: #3a3a44;
-    --text: #ededf2;
-    --text-muted: #a0a0aa;
-    --text-dim: #6b6b75;
-    --accent: #7c6cf5;
-    --accent-2: #c084fc;
-    --teal: #06b6d4;
-    --green: #10b981;
-    --amber: #f59e0b;
-    --rose: #f43f5e;
-    --grad: linear-gradient(135deg, #7c6cf5 0%, #c084fc 100%);
+    --bg: #ffffff;
+    --bg-warm: #faf9f6;
+    --bg-card: #ffffff;
+    --bg-soft: #f4f5f7;
+    --border: #e3e5e8;
+    --border-strong: #c8ccd1;
+    --rule: #d6d9de;
+    --navy: #051c2c;
+    --navy-2: #0a2540;
+    --slate: #3c4654;
+    --slate-2: #6a7585;
+    --slate-3: #8a929c;
+    --accent: #1f4ed8;
+    --accent-soft: #eef2ff;
+    --teal: #0e7490;
+    --amber: #b45309;
+    --green: #15803d;
+    --rose: #be123c;
   }
 
   .reveal {
     font-family: 'Inter', sans-serif;
-    font-size: 28px;
-    color: var(--text);
+    font-size: 22px;
+    color: var(--navy);
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
   }
   .reveal .slides { text-align: left; }
-  .reveal section { padding: 0 60px; }
+  .reveal section {
+    padding: 56px 72px 72px 72px;
+    position: relative;
+    background: var(--bg);
+  }
 
-  html, body { background: var(--bg); }
-  body {
-    background-image:
-      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(124, 108, 245, 0.18), transparent),
-      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(192, 132, 252, 0.10), transparent);
+  html, body { background: var(--bg-warm); }
+  body { background-image: none; }
+
+  /* Slide frame: top rule and footer caption */
+  .reveal section::before {
+    content: '';
+    position: absolute;
+    top: 36px; left: 72px; right: 72px;
+    height: 1px; background: var(--rule);
+  }
+  .reveal section::after {
+    content: 'TOLLERA   |   WORKFLOW DECK';
+    position: absolute;
+    bottom: 24px; left: 72px; right: 72px;
+    font-size: 10px;
+    color: var(--slate-3);
+    letter-spacing: .18em;
+    border-top: 1px solid var(--rule);
+    padding-top: 10px;
   }
 
   .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
-    font-family: 'Inter', sans-serif; color: var(--text);
-    font-weight: 700; letter-spacing: -0.02em; text-transform: none;
-    margin: 0 0 20px 0;
+    font-family: 'Inter', sans-serif;
+    color: var(--navy);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-transform: none;
+    margin: 0 0 14px 0;
+    line-height: 1.15;
   }
-  .reveal h1 { font-size: 80px; line-height: 1.05; }
-  .reveal h2 { font-size: 56px; line-height: 1.1; }
-  .reveal h3 { font-size: 32px; line-height: 1.3; color: var(--text-muted); font-weight: 500; }
-  .reveal h4 { font-size: 22px; color: var(--text-muted); }
-  .reveal p { font-size: 26px; line-height: 1.5; color: var(--text-muted); }
-  .reveal .grad-text {
-    background: var(--grad); -webkit-background-clip: text; background-clip: text;
-    color: transparent;
+  .reveal h1 { font-size: 58px; font-weight: 600; }
+  .reveal h2 { font-size: 40px; font-weight: 600; }
+  .reveal h3 { font-size: 22px; color: var(--slate); font-weight: 500; }
+  .reveal h4 { font-size: 17px; color: var(--navy); font-weight: 600; }
+  .reveal p {
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--slate);
+    margin: 0 0 12px 0;
+    max-width: 1000px;
   }
 
-  .reveal strong { color: var(--text); font-weight: 600; }
-  .reveal em { color: var(--accent-2); font-style: normal; }
+  .reveal strong { color: var(--navy); font-weight: 600; }
+  .reveal em { color: var(--accent); font-style: normal; font-weight: 500; }
   .reveal code {
-    font-family: 'JetBrains Mono', monospace; font-size: 0.85em;
-    background: var(--bg-elevated); padding: 2px 8px; border-radius: 4px;
-    color: var(--accent-2); border: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85em;
+    background: var(--bg-soft);
+    padding: 1px 6px;
+    border-radius: 2px;
+    color: var(--navy);
+    border: 1px solid var(--border);
   }
+  .accent { color: var(--accent); }
 
+  /* Eyebrow: section tag above title */
   .eyebrow {
-    display: inline-block; padding: 8px 16px; border: 1px solid var(--border-strong);
-    border-radius: 999px; font-size: 14px; color: var(--text-muted);
-    margin-bottom: 32px; letter-spacing: .08em; text-transform: uppercase;
-    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 18px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 28px; height: 2px;
+    background: var(--accent);
   }
 
-  .reveal ul { list-style: none; padding-left: 0; margin-top: 24px; }
+  /* Standfirst — italic serif takeaway */
+  .standfirst {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 22px;
+    line-height: 1.45;
+    color: var(--slate);
+    font-weight: 400;
+    max-width: 920px;
+    margin: 4px 0 22px 0;
+    font-style: italic;
+  }
+  .standfirst strong { font-style: normal; }
+
+  /* List style */
+  .reveal ul { list-style: none; padding-left: 0; margin: 18px 0 0 0; }
   .reveal ul li {
-    padding: 14px 0 14px 28px; position: relative; font-size: 24px; color: var(--text);
+    padding: 10px 0 10px 22px;
+    position: relative;
+    font-size: 17px;
+    color: var(--slate);
+    border-top: 1px solid var(--border);
   }
+  .reveal ul li:first-child { border-top: 1px solid var(--rule); }
   .reveal ul li::before {
-    content: ''; position: absolute; left: 0; top: 24px;
-    width: 8px; height: 8px; border-radius: 50%; background: var(--grad);
-    box-shadow: 0 0 12px rgba(124, 108, 245, 0.6);
+    content: '';
+    position: absolute;
+    left: 0; top: 18px;
+    width: 6px; height: 6px;
+    background: var(--accent);
   }
+  .reveal ul li strong { color: var(--navy); }
 
-  .stat {
-    font-size: 160px; font-weight: 800; letter-spacing: -0.04em;
-    background: var(--grad); -webkit-background-clip: text; background-clip: text;
-    color: transparent; line-height: 1; margin-bottom: 24px;
-  }
-  .stat-sub { font-size: 28px; color: var(--text); font-weight: 500; }
-
-  .card-grid { display: grid; gap: 16px; margin-top: 32px; }
+  /* Card grid */
+  .card-grid { display: grid; gap: 14px; margin-top: 24px; }
   .card-grid.cols-2 { grid-template-columns: 1fr 1fr; }
   .card-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
   .card-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
   .card {
-    background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
-    padding: 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--navy);
+    padding: 18px 18px 16px 18px;
   }
   .card .num {
-    width: 36px; height: 36px; border-radius: 10px; background: var(--bg-elevated);
-    color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 16px; margin-bottom: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+    font-size: 10px;
+    letter-spacing: .18em;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: block;
   }
+  .card h4 { font-size: 16px; margin-bottom: 6px; color: var(--navy); }
+  .card p { font-size: 13px; color: var(--slate); margin: 0; line-height: 1.5; }
   .card.highlight {
-    background: linear-gradient(180deg, rgba(124, 108, 245, 0.10), rgba(124, 108, 245, 0.02));
-    border-color: rgba(124, 108, 245, 0.35);
+    background: var(--accent-soft);
+    border: 1px solid #c7d2fe;
+    border-top: 3px solid var(--accent);
   }
-  .card.highlight .num { background: var(--grad); color: white; }
-  .card h4 { font-size: 18px; margin-bottom: 8px; color: var(--text); }
-  .card p { font-size: 14px; color: var(--text-muted); margin: 0; line-height: 1.5; }
+  .card.highlight .num { color: var(--accent); }
 
+  /* Quote slide */
   .quote {
-    border-left: 4px solid; border-image: var(--grad) 1; padding-left: 32px;
-    font-size: 36px; line-height: 1.4; font-weight: 500; color: var(--text);
-    margin: 40px 0;
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 36px;
+    line-height: 1.4;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--navy);
+    margin: 24px 0;
+    padding-left: 28px;
+    border-left: 3px solid var(--accent);
+    max-width: 1050px;
   }
-  .quote-attr { font-size: 18px; color: var(--text-dim); font-weight: 400; }
+  .quote .grad-text {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--accent);
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+  }
+  .quote-attr {
+    font-family: 'Inter', sans-serif;
+    font-style: normal;
+    font-size: 12px;
+    color: var(--slate-3);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .18em;
+    margin-top: 20px;
+  }
 
-  .strategy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
+  /* Strategy cards */
+  .strategy-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 22px;
+  }
   .strategy-card {
-    background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
-    padding: 20px; position: relative;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--navy);
+    padding: 16px 18px;
   }
-  .strategy-card.antlr { border-top: 3px solid var(--teal); }
-  .strategy-card.pattern { border-top: 3px solid var(--amber); }
-  .strategy-card.llm { border-top: 3px solid var(--accent); }
-  .strategy-card h4 { font-size: 18px; margin-bottom: 12px; }
-  .strategy-card .row { padding: 8px 0; border-top: 1px solid var(--border); font-size: 14px; color: var(--text-muted); }
-  .strategy-card .row:first-of-type { border-top: 0; }
-  .strategy-card .row strong { color: var(--text); display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
+  .strategy-card.antlr { border-top-color: var(--teal); }
+  .strategy-card.pattern { border-top-color: var(--amber); }
+  .strategy-card.llm { border-top-color: var(--accent); }
+  .strategy-card .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--slate-3);
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .strategy-card h4 {
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: var(--navy);
+  }
+  .strategy-card .row {
+    padding: 8px 0;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--slate);
+    line-height: 1.5;
+  }
+  .strategy-card .row:first-of-type { border-top: 0; padding-top: 0; }
+  .strategy-card .row strong {
+    color: var(--slate-2);
+    display: block;
+    font-size: 10px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    font-weight: 600;
+  }
 
+  /* Flow diagram */
   .flow {
-    display: flex; align-items: center; gap: 12px; flex-wrap: nowrap;
-    margin-top: 32px; justify-content: center;
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 24px;
+    justify-content: center;
   }
   .flow-step {
-    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
-    padding: 14px 18px; text-align: center; flex: 1;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--navy);
+    padding: 14px 12px;
+    text-align: center;
+    flex: 1;
   }
-  .flow-step.input { border-color: var(--teal); }
-  .flow-step.output { border-color: var(--green); }
-  .flow-step .title { font-weight: 600; font-size: 14px; }
-  .flow-step .sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
-  .flow-arrow { color: var(--border-strong); font-size: 24px; flex-shrink: 0; }
+  .flow-step.input { border-top-color: var(--teal); }
+  .flow-step.output { border-top-color: var(--green); }
+  .flow-step .title {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--navy);
+  }
+  .flow-step .sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--slate-3);
+    margin-top: 6px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+  }
+  .flow-arrow {
+    color: var(--slate-3);
+    font-size: 18px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
 
-  .pause-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
+  /* Pause cards */
+  .pause-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 24px;
+  }
   .pause-card {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.06), rgba(124, 108, 245, 0.06));
-    border: 1px solid rgba(245, 158, 11, 0.25);
-    border-radius: 16px; padding: 28px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--amber);
+    padding: 22px 24px;
   }
   .pause-card .num {
-    background: var(--amber); color: white; width: 32px; height: 32px;
-    border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
-    font-weight: 700; margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--amber);
+    font-size: 11px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: block;
+    font-weight: 600;
   }
-  .pause-card h4 { color: var(--text); font-size: 22px; margin-bottom: 10px; }
-  .pause-card p { color: var(--text-muted); font-size: 17px; line-height: 1.55; }
+  .pause-card h4 {
+    color: var(--navy);
+    font-size: 19px;
+    margin-bottom: 8px;
+  }
+  .pause-card p {
+    color: var(--slate);
+    font-size: 15px;
+    line-height: 1.55;
+  }
 
-  .reveal .controls { color: var(--accent-2); }
-  .reveal .progress { color: var(--accent); height: 3px; }
-  .reveal .slide-number { color: var(--text-dim); background: transparent; font-size: 14px; font-family: 'JetBrains Mono', monospace; }
+  /* Reveal UI */
+  .reveal .controls { color: var(--slate-2); }
+  .reveal .progress { color: var(--accent); height: 2px; background: var(--rule); }
+  .reveal .slide-number {
+    color: var(--slate-3);
+    background: transparent;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+  }
 
-  /* contact slide */
+  /* Contact slide */
   .contact-card {
-    background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px;
-    padding: 48px; margin-top: 32px; text-align: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    padding: 36px;
+    margin-top: 24px;
+    text-align: center;
   }
-  .contact-card h4 { font-size: 28px; color: var(--text); margin-bottom: 16px; }
-  .contact-card .links { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+  .contact-card h4 {
+    font-size: 22px;
+    color: var(--navy);
+    margin-bottom: 12px;
+  }
+  .contact-card p {
+    color: var(--slate);
+    font-size: 15px;
+    margin: 0 auto 24px auto;
+    max-width: 600px;
+  }
+  .contact-card .links {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
   .contact-card .links a {
-    color: var(--accent-2); text-decoration: none; font-size: 18px;
-    padding: 12px 24px; border: 1px solid var(--border-strong); border-radius: 8px;
+    color: var(--navy);
+    text-decoration: none;
+    font-size: 13px;
+    padding: 10px 18px;
+    border: 1px solid var(--border-strong);
     transition: all .15s;
+    font-weight: 500;
+    letter-spacing: .02em;
   }
-  .contact-card .links a:hover { border-color: var(--accent); color: var(--text); }
+  .contact-card .links a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
 
-  .reveal .pgn { font-family: 'JetBrains Mono', monospace; color: var(--text-dim); font-size: 12px; letter-spacing: .1em; }
+  .footnote {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    color: var(--slate-3);
+    margin-top: 18px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+    max-width: 900px;
+    line-height: 1.5;
+  }
+
+  .nav-hint {
+    font-size: 12px;
+    color: var(--slate-3);
+    letter-spacing: .04em;
+    margin-top: 16px;
+  }
+
+  /* Comparison panel (slide 8) */
+  .compare-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 22px;
+  }
+  .compare-card.bad { border-top: 3px solid var(--rose); }
+  .compare-card.good { border-top: 3px solid var(--green); }
+  .compare-card h4 {
+    font-size: 13px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .compare-card.bad h4 { color: var(--rose); }
+  .compare-card.good h4 { color: var(--green); }
+  .compare-card .codeline {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--navy);
+    padding: 10px 12px;
+    background: var(--bg-soft);
+    border-radius: 2px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    line-height: 1.5;
+  }
+  .compare-card p {
+    color: var(--slate);
+    font-size: 15px;
+    margin: 0;
+    line-height: 1.55;
+  }
+
+  /* Strategy card colored dot (replacing emoji) */
+  .dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .dot.teal { background: var(--teal); }
+  .dot.amber { background: var(--amber); }
+  .dot.accent { background: var(--accent); }
 </style>
 </head>
 
@@ -189,12 +458,12 @@
 
 <!-- Slide 1 — Hook -->
 <section>
-  <div class="eyebrow">Tollera · 2023 R&amp;D Prototype</div>
-  <h1>The <span class="grad-text">$800,000</span><br />parsing problem</h1>
-  <p style="margin-top: 32px; font-size: 28px; max-width: 900px;">
+  <div class="eyebrow">Tollera · 2023 Prototype</div>
+  <h1>The <span class="accent">$800,000</span><br>parsing problem.</h1>
+  <p class="standfirst" style="margin-top: 14px;">
     In 2023, my team paid consultants $800,000 to manually reverse-engineer Qlik load scripts during a single migration off the platform. <strong>One project. One company.</strong>
   </p>
-  <p style="margin-top: 16px; font-size: 22px; color: var(--text-dim);">
+  <p class="nav-hint">
     Use ← → keys to navigate · press <code>S</code> for speaker notes
   </p>
   <aside class="notes">
@@ -205,17 +474,29 @@
 <!-- Slide 2 — Why this exists -->
 <section>
   <div class="eyebrow">The Problem</div>
-  <h2>Business logic is trapped<br />inside BI tools.</h2>
-  <p style="margin-top: 24px;">
-    Over 10–20 years, enterprises embed their most valuable calculations — retention rates, financial allocations, regulatory KPIs — inside reports, dashboards, semantic layers, and load scripts.
+  <h2>Business logic is trapped<br>inside BI tools.</h2>
+  <p class="standfirst">
+    Over 10&ndash;20 years, enterprises embed their most valuable calculations &mdash; retention rates, financial allocations, regulatory KPIs &mdash; inside reports, dashboards, semantic layers, and load scripts.
   </p>
-  <p style="margin-top: 16px;">
+  <p style="font-size: 16px; color: var(--slate-2); margin-bottom: 4px;">
     They know the final KPI. They no longer know:
   </p>
-  <div class="card-grid cols-3" style="margin-top: 24px;">
-    <div class="card"><h4>Where it comes from</h4><p>Source tables forgotten across system migrations.</p></div>
-    <div class="card"><h4>How it's transformed</h4><p>Logic buried in dollar-sign expansions and resident loads.</p></div>
-    <div class="card"><h4>What depends on it</h4><p>Hundreds of reports, none with dependency tracking.</p></div>
+  <div class="card-grid cols-3">
+    <div class="card">
+      <span class="num">01 &mdash; Origin</span>
+      <h4>Where it comes from</h4>
+      <p>Source tables forgotten across system migrations.</p>
+    </div>
+    <div class="card">
+      <span class="num">02 &mdash; Transformation</span>
+      <h4>How it's transformed</h4>
+      <p>Logic buried in dollar-sign expansions and resident loads.</p>
+    </div>
+    <div class="card">
+      <span class="num">03 &mdash; Dependencies</span>
+      <h4>What depends on it</h4>
+      <p>Hundreds of reports, none with dependency tracking.</p>
+    </div>
   </div>
   <aside class="notes">
     The industry has solved technical metadata (data catalogs) and technical dependencies (lineage tools). Nobody has solved BUSINESS LOGIC. That's the gap.
@@ -226,19 +507,22 @@
 <section>
   <div class="eyebrow">Why Now</div>
   <h2>Three forces converged.</h2>
-  <div class="card-grid cols-3" style="margin-top: 40px;">
+  <p class="standfirst">
+    Any one alone wouldn&rsquo;t be enough. Together, they make this category tractable for the first time.
+  </p>
+  <div class="card-grid cols-3">
     <div class="card highlight">
-      <div class="num">1</div>
+      <span class="num">Force 01</span>
       <h4>The modernization wave is now</h4>
       <p>Qlik decline, Tableau plateau, dbt rise. Every enterprise is migrating off something onto something cloud-native.</p>
     </div>
     <div class="card highlight">
-      <div class="num">2</div>
+      <span class="num">Force 02</span>
       <h4>RAG-grounded LLMs finally work</h4>
-      <p>For the first time, AI can interpret <em>intent</em> — not just syntax — without hallucinating field names or formulas.</p>
+      <p>For the first time, AI can interpret <em>intent</em> &mdash; not just syntax &mdash; without hallucinating field names or formulas.</p>
     </div>
     <div class="card highlight">
-      <div class="num">3</div>
+      <span class="num">Force 03</span>
       <h4>AI maintains its own parsers</h4>
       <p>The infrastructure for self-improving grammar refinement loops now exists. The parser improves itself.</p>
     </div>
@@ -251,16 +535,39 @@
 <!-- Slide 4 — The vision -->
 <section>
   <div class="eyebrow">The Tollera Platform</div>
-  <h2>Five phases.<br />One enterprise asset.</h2>
-  <div class="card-grid cols-5" style="margin-top: 40px;">
-    <div class="card"><div class="num">1</div><h4>Extraction</h4><p>Connectors pull scripts, expressions, models, lineage from BI tools.</p></div>
-    <div class="card highlight"><div class="num">2</div><h4>Logic Parsing</h4><p>Convert platform-specific logic into a technology-agnostic IR.</p></div>
-    <div class="card"><div class="num">3</div><h4>AI Interpretation</h4><p>Explain in business language. Generate docs. Detect redundancy.</p></div>
-    <div class="card"><div class="num">4</div><h4>Knowledge Graph</h4><p>Searchable repository of rules, KPIs, lineage, dependencies.</p></div>
-    <div class="card"><div class="num">5</div><h4>Translation</h4><p>Qlik → Snowflake. Power BI → dbt. Legacy → modern.</p></div>
+  <h2>Five phases. One enterprise asset.</h2>
+  <p class="standfirst">
+    A sibling to data catalogs (metadata) and lineage tools (technical dependencies) &mdash; but for <strong>business logic itself</strong>.
+  </p>
+  <div class="card-grid cols-5">
+    <div class="card">
+      <span class="num">Phase 01</span>
+      <h4>Extraction</h4>
+      <p>Connectors pull scripts, expressions, models, lineage from BI tools.</p>
+    </div>
+    <div class="card highlight">
+      <span class="num">Phase 02</span>
+      <h4>Logic Parsing</h4>
+      <p>Convert platform-specific logic into a technology-agnostic IR.</p>
+    </div>
+    <div class="card">
+      <span class="num">Phase 03</span>
+      <h4>AI Interpretation</h4>
+      <p>Explain in business language. Generate docs. Detect redundancy.</p>
+    </div>
+    <div class="card">
+      <span class="num">Phase 04</span>
+      <h4>Knowledge Graph</h4>
+      <p>Searchable repository of rules, KPIs, lineage, dependencies.</p>
+    </div>
+    <div class="card">
+      <span class="num">Phase 05</span>
+      <h4>Translation</h4>
+      <p>Qlik &rarr; Snowflake. Power BI &rarr; dbt. Legacy &rarr; modern.</p>
+    </div>
   </div>
-  <p style="margin-top: 32px;">
-    Sibling to data catalogs (metadata) and lineage tools (technical deps) — but for <strong>business logic itself</strong>. <em>Phase 2 is the focus of this prototype.</em>
+  <p class="footnote">
+    <strong style="color: var(--navy);">Prototype scope:</strong> Phase 02 (Logic Parsing) is the focus of the technical work in this repository.
   </p>
   <aside class="notes">
     Five phases. Slide 5 zooms into Phase 2 because that's where the technical work in this repo lives.
@@ -269,43 +576,49 @@
 
 <!-- Slide 5 — Qlik first -->
 <section>
-  <div class="eyebrow">Phase 2 — Prototype Scope</div>
-  <h2>Qlik first.<br />Because Qlik is the hardest.</h2>
-  <p style="margin-top: 24px;">
-    If the architecture works for Qlik load scripts — variable interpolation, dollar-sign expansion, qualify/unqualify, set analysis, resident joins, partial reload — it generalizes downward to Power BI and Tableau.
+  <div class="eyebrow">Phase 02 · Prototype Scope</div>
+  <h2>Qlik first. Because Qlik is the hardest.</h2>
+  <p class="standfirst">
+    Qlik was chosen because of its heavy presence across pharma and healthcare, where organizations are now transitioning toward Power BI. Future phases will build out support for other BI tools, including Power BI and Tableau.
   </p>
-  <div class="card-grid cols-2" style="margin-top: 32px;">
+  <div class="card-grid cols-2">
     <div class="card">
+      <span class="num">Complexity drivers</span>
       <h4>What makes Qlik scripts hard</h4>
-      <ul style="margin-top: 8px;">
-        <li style="font-size: 16px; padding: 6px 0 6px 24px;">Variable interpolation everywhere</li>
-        <li style="font-size: 16px; padding: 6px 0 6px 24px;">Dollar-sign expansion chains</li>
-        <li style="font-size: 16px; padding: 6px 0 6px 24px;">Set analysis expressions</li>
-        <li style="font-size: 16px; padding: 6px 0 6px 24px;">Resident loads + chained joins</li>
-        <li style="font-size: 16px; padding: 6px 0 6px 24px;">Include / partial reload semantics</li>
+      <ul style="margin-top: 4px;">
+        <li style="font-size: 14px; padding: 7px 0 7px 22px;">Variable interpolation everywhere</li>
+        <li style="font-size: 14px; padding: 7px 0 7px 22px;">Dollar-sign expansion chains</li>
+        <li style="font-size: 14px; padding: 7px 0 7px 22px;">Set analysis expressions</li>
+        <li style="font-size: 14px; padding: 7px 0 7px 22px;">Resident loads &amp; chained joins</li>
+        <li style="font-size: 14px; padding: 7px 0 7px 22px;">Include / partial reload semantics</li>
       </ul>
     </div>
     <div class="card">
+      <span class="num">Tooling gap</span>
       <h4>Why off-the-shelf fails</h4>
-      <ul style="margin-top: 8px;">
-        <li style="font-size: 16px; padding: 6px 0 6px 24px;">No public Qlik parser handles all of this</li>
-        <li style="font-size: 16px; padding: 6px 0 6px 24px;">Custom parsers cover 1–2 features, break on rest</li>
-        <li style="font-size: 16px; padding: 6px 0 6px 24px;">Generic LLMs hallucinate field names + formulas</li>
-        <li style="font-size: 16px; padding: 6px 0 6px 24px;">You need a hybrid system</li>
+      <ul style="margin-top: 4px;">
+        <li style="font-size: 14px; padding: 7px 0 7px 22px;">No public Qlik parser handles all of this</li>
+        <li style="font-size: 14px; padding: 7px 0 7px 22px;">Custom parsers cover 1&ndash;2 features, break on rest</li>
+        <li style="font-size: 14px; padding: 7px 0 7px 22px;">Generic LLMs hallucinate field names and formulas</li>
+        <li style="font-size: 14px; padding: 7px 0 7px 22px;">A hybrid system is required</li>
       </ul>
     </div>
   </div>
   <aside class="notes">
-    The "Qlik first" choice isn't arbitrary — it's strategically inverted. Solve the hardest case first; everything else falls in line.
+    Qlik first because of its concentration in pharma/healthcare and the active migration wave toward Power BI. Once the architecture handles Qlik's complexity, extending to Power BI and Tableau is incremental work.
   </aside>
 </section>
 
 <!-- Slide 6 — The core insight -->
 <section>
+  <div class="eyebrow">The Core Architectural Insight</div>
   <div class="quote">
-    "No single parsing strategy wins on real-world Qlik scripts. So the prototype <span class="grad-text">routes each chunk</span> to the strategy most likely to succeed on it."
-    <div class="quote-attr" style="margin-top: 24px;">— The core architectural insight</div>
+    &ldquo;No single parsing strategy wins on real-world Qlik scripts. So the prototype <span class="grad-text">routes each chunk</span> to the strategy most likely to succeed on it.&rdquo;
+    <div class="quote-attr">— The central design principle</div>
   </div>
+  <p class="footnote">
+    Every architectural choice downstream of this slide &mdash; the router, the classifier, the RAG grounding, the self-improving grammar loop &mdash; follows from accepting this premise.
+  </p>
   <aside class="notes">
     Pause on this slide. This is the central insight. Everything else is engineering downstream of this idea.
   </aside>
@@ -316,35 +629,38 @@
   <div class="eyebrow">The Multi-Strategy Router</div>
   <h2>Three strategies. One coordinator.</h2>
 
-  <div class="flow" style="margin-top: 32px;">
+  <div class="flow">
     <div class="flow-step input"><div class="title">.qvs script</div><div class="sub">input</div></div>
-    <div class="flow-arrow">→</div>
+    <div class="flow-arrow">&rarr;</div>
     <div class="flow-step"><div class="title">Chunker</div><div class="sub">stmt boundaries</div></div>
-    <div class="flow-arrow">→</div>
+    <div class="flow-arrow">&rarr;</div>
     <div class="flow-step"><div class="title">Classifier</div><div class="sub">pattern + confidence</div></div>
-    <div class="flow-arrow">→</div>
+    <div class="flow-arrow">&rarr;</div>
     <div class="flow-step"><div class="title">Selector</div><div class="sub">route per chunk</div></div>
-    <div class="flow-arrow">→</div>
+    <div class="flow-arrow">&rarr;</div>
     <div class="flow-step output"><div class="title">JSON</div><div class="sub">lineage</div></div>
   </div>
 
   <div class="strategy-grid">
     <div class="strategy-card antlr">
-      <h4>🔵 ANTLR Grammar</h4>
+      <div class="tag"><span class="dot teal"></span>Strategy A</div>
+      <h4>ANTLR Grammar</h4>
       <div class="row"><strong>Wins on</strong>Well-formed LOAD / SET / STORE</div>
       <div class="row"><strong>Loses on</strong>Variable interpolation, malformed</div>
       <div class="row"><strong>Cost</strong>Free, fast</div>
     </div>
     <div class="strategy-card pattern">
-      <h4>🟡 Pattern Matcher</h4>
+      <div class="tag"><span class="dot amber"></span>Strategy B</div>
+      <h4>Pattern Matcher</h4>
       <div class="row"><strong>Wins on</strong>Templates, RESIDENT loads</div>
       <div class="row"><strong>Loses on</strong>Novel constructs, complex set analysis</div>
       <div class="row"><strong>Cost</strong>Free, very fast</div>
     </div>
     <div class="strategy-card llm">
-      <h4>🟣 RAG-Grounded LLM</h4>
+      <div class="tag"><span class="dot accent"></span>Strategy C</div>
+      <h4>RAG-Grounded LLM</h4>
       <div class="row"><strong>Wins on</strong>Ambiguity, complex expressions</div>
-      <div class="row"><strong>Loses on</strong>Whole-script scale; tokens</div>
+      <div class="row"><strong>Loses on</strong>Whole-script scale; token cost</div>
       <div class="row"><strong>Cost</strong>Tokens, slower</div>
     </div>
   </div>
@@ -356,23 +672,23 @@
 <!-- Slide 8 — RAG grounding -->
 <section>
   <div class="eyebrow">Why RAG, Not Raw LLM</div>
-  <h2>Grounding is the difference<br />between trust and guesswork.</h2>
-  <div class="card-grid cols-2" style="margin-top: 32px;">
-    <div class="card" style="border-color: var(--rose);">
-      <h4 style="color: var(--rose);">Raw LLM</h4>
-      <p style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--text); padding: 12px; background: var(--bg-elevated); border-radius: 6px; margin-bottom: 12px;">
-        Q: What does <code>Sum({&lt;Country={'USA'}&gt;} Revenue)</code> mean?
-      </p>
-      <p style="color: var(--text-muted); font-size: 16px;">
+  <h2>Grounding is the difference<br>between trust and guesswork.</h2>
+  <div class="card-grid cols-2">
+    <div class="compare-card bad">
+      <h4>Raw LLM</h4>
+      <div class="codeline">
+        Q: What does <code style="background: transparent; border: 0; padding: 0; color: var(--navy);">Sum({&lt;Country={'USA'}&gt;} Revenue)</code> mean?
+      </div>
+      <p>
         Guesses. Sometimes right. Sometimes invents syntax. Sometimes hallucinates a field. <strong>You can't ship this.</strong>
       </p>
     </div>
-    <div class="card" style="border-color: var(--green);">
-      <h4 style="color: var(--green);">RAG-Grounded LLM</h4>
-      <p style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--text); padding: 12px; background: var(--bg-elevated); border-radius: 6px; margin-bottom: 12px;">
-        ChromaDB ↪ Qlik set-analysis docs ↪ Gemini 1.5
-      </p>
-      <p style="color: var(--text-muted); font-size: 16px;">
+    <div class="compare-card good">
+      <h4>RAG-Grounded LLM</h4>
+      <div class="codeline">
+        ChromaDB &nbsp;&rarr;&nbsp; Qlik set-analysis docs &nbsp;&rarr;&nbsp; Gemini 1.5
+      </div>
+      <p>
         Retrieves authoritative Qlik docs. Injects context into prompt. Returns structured JSON grounded in real syntax. <strong>Auditable.</strong>
       </p>
     </div>
@@ -385,34 +701,34 @@
 <!-- Slide 9 — Self-improving loop -->
 <section>
   <div class="eyebrow">The Self-Improving Twist</div>
-  <h2>A second AI loop maintains<br />the grammar itself.</h2>
-  <p style="margin-top: 16px;">
-    The hardest part of maintaining an ANTLR grammar is the long tail of edge cases. So the prototype builds a separate AI pipeline to refine the grammar from its own errors.
+  <h2>A second AI loop maintains<br>the grammar itself.</h2>
+  <p class="standfirst">
+    The hardest part of maintaining an ANTLR grammar is the long tail of edge cases. The prototype runs a separate AI pipeline that refines the grammar from its own errors.
   </p>
-  <div class="card-grid cols-2" style="margin-top: 32px;">
+  <div class="card-grid cols-2">
     <div class="card highlight">
-      <div class="num">1</div>
-      <h4>Error → dual RAG</h4>
+      <span class="num">Step 01 · Built</span>
+      <h4>Error &rarr; dual RAG</h4>
       <p>Parser fails. Query both <code>qlik_docs</code> and <code>antlr_syntax_docs</code> for relevant context.</p>
     </div>
     <div class="card highlight">
-      <div class="num">2</div>
+      <span class="num">Step 02 · Built</span>
       <h4>LLM diagnosis</h4>
-      <p>Gemini 1.5 Pro proposes a corrected rule definition with REPLACE-ONLY safety.</p>
+      <p>Gemini 1.5 Pro proposes a corrected rule definition under REPLACE-ONLY safety constraints.</p>
     </div>
     <div class="card highlight">
-      <div class="num">3</div>
+      <span class="num">Step 03 · Built</span>
       <h4>ANTLR validation</h4>
-      <p>JAR tool checks proposed rule snippet is syntactically valid grammar before any application.</p>
+      <p>JAR tool checks that the proposed rule snippet is syntactically valid grammar before any application.</p>
     </div>
     <div class="card">
-      <div class="num">4</div>
-      <h4>Apply + regress <span style="color: var(--amber); font-size: 12px;">(planned)</span></h4>
-      <p>Grammar index → automated replacement → regenerate parser → full regression suite.</p>
+      <span class="num" style="color: var(--amber);">Step 04 · Planned</span>
+      <h4>Apply + regress</h4>
+      <p>Grammar index &rarr; automated replacement &rarr; regenerate parser &rarr; full regression suite.</p>
     </div>
   </div>
-  <p style="margin-top: 24px; font-size: 18px; color: var(--text-dim);">
-    Steps 1–3 are built and working. Step 4 was planned, then deprioritized — see next slide.
+  <p class="footnote">
+    Steps 1&ndash;3 are built and working. Step 4 was scoped, then deprioritized &mdash; see next slide.
   </p>
   <aside class="notes">
     Most candidates show ONE AI system. This shows ONE AI system maintaining ANOTHER AI system. That's the move.
@@ -422,25 +738,25 @@
 <!-- Slide 10 — Honest pause -->
 <section>
   <div class="eyebrow">Why This Paused</div>
-  <h2>Two deliberate reasons.<br />Both judgment calls.</h2>
+  <h2>Two deliberate reasons. Both judgment calls.</h2>
   <div class="pause-grid">
     <div class="pause-card">
-      <div class="num">1</div>
+      <span class="num">Reason 01</span>
       <h4>Ground truth gating</h4>
       <p>
         The strategy selector needs a labeled corpus of real-world Qlik scripts with verified parses to learn which strategy beats which on which patterns. <strong>That's a data-curation problem requiring a team</strong>, not a solo build problem.
       </p>
     </div>
     <div class="pause-card">
-      <div class="num">2</div>
+      <span class="num">Reason 02</span>
       <h4>Claude Code shipped</h4>
       <p>
-        Mid-build, Anthropic released foundation-model code translation capabilities that commoditized the layer I was hand-building. <strong>The build-vs-buy math flipped.</strong> Right move: stop and redesign around it, not against it.
+        Mid-build, Anthropic released foundation-model code translation capabilities that commoditized the layer I was hand-building. <strong>The build-vs-buy math flipped.</strong> The right move was to stop and redesign around it, not against it.
       </p>
     </div>
   </div>
-  <p style="margin-top: 32px; font-size: 20px; color: var(--text);">
-    The right design now layers Tollera <em>on top of</em> foundation-model tools — focusing platform work on extraction, the cross-platform IR, the knowledge graph, and governance. <strong>Where the durable enterprise value lives.</strong>
+  <p class="standfirst" style="margin-top: 24px; font-size: 19px;">
+    The right design now layers Tollera <em>on top of</em> foundation-model tools &mdash; focusing platform work on extraction, the cross-platform IR, the knowledge graph, and governance. <strong>That is where the durable enterprise value lives.</strong>
   </p>
   <aside class="notes">
     This is the slide that wins or loses the interview. Don't apologize. Frame it as the judgment call it was. Most engineers would have burned six more months replicating commodity capability. The strategic engineer stops.
@@ -450,13 +766,13 @@
 <!-- Slide 11 — What this demonstrates -->
 <section>
   <div class="eyebrow">What This Prototype Demonstrates</div>
-  <h2>System thinking,<br />honestly framed.</h2>
-  <ul style="margin-top: 24px;">
-    <li><strong>System design</strong> — combining ANTLR + pattern matching + RAG-LLM rather than forcing one approach everywhere</li>
-    <li><strong>AI pragmatism</strong> — grounding LLMs with retrieval before trusting them; separating <em>interpretation</em> from <em>translation</em></li>
-    <li><strong>Self-improving systems</strong> — using one AI loop to maintain another (the grammar refinement pipeline)</li>
-    <li><strong>Honest engineering judgment</strong> — stopping when ground truth becomes the bottleneck and when a foundation model release changes the build economics</li>
-    <li><strong>Product framing</strong> — starting from a $800K buyer-pain story, not from a cool tech idea looking for a problem</li>
+  <h2>System thinking, honestly framed.</h2>
+  <ul>
+    <li><strong>System design</strong> &mdash; combining ANTLR + pattern matching + RAG-LLM rather than forcing one approach everywhere</li>
+    <li><strong>AI pragmatism</strong> &mdash; grounding LLMs with retrieval before trusting them; separating <em>interpretation</em> from <em>translation</em></li>
+    <li><strong>Self-improving systems</strong> &mdash; using one AI loop to maintain another (the grammar refinement pipeline)</li>
+    <li><strong>Honest engineering judgment</strong> &mdash; stopping when ground truth becomes the bottleneck and when a foundation model release changes the build economics</li>
+    <li><strong>Product framing</strong> &mdash; starting from an $800K buyer-pain story, not from a cool tech idea looking for a problem</li>
   </ul>
   <aside class="notes">
     Recap. If they remember nothing else, these five points.
@@ -466,10 +782,13 @@
 <!-- Slide 12 — Contact -->
 <section>
   <div class="eyebrow">Thanks</div>
-  <h2 style="font-size: 64px;">Let's talk about what's<br />next for AI-native<br /><span class="grad-text">data tooling.</span></h2>
+  <h2>Let&rsquo;s talk about what&rsquo;s next<br>for <span class="accent">AI-native data tooling.</span></h2>
   <div class="contact-card">
     <h4>Ryan Patrick</h4>
-    <p style="margin-bottom: 24px; color: var(--text-muted);">Designed and built the Tollera Qlik parser prototype.<br />Now exploring where AI-native data tooling goes from here.</p>
+    <p>
+      Designed and built the Tollera Qlik parser prototype.<br>
+      Now exploring where AI-native data tooling goes from here.
+    </p>
     <div class="links">
       <a href="https://github.com/ryanpatrick0">github.com/ryanpatrick0</a>
       <a href="mailto:ryanpatrick0@gmail.com">ryanpatrick0@gmail.com</a>
@@ -492,7 +811,7 @@
   Reveal.initialize({
     hash: true,
     slideNumber: 'c/t',
-    transition: 'slide',
+    transition: 'fade',
     transitionSpeed: 'default',
     controls: true,
     progress: true,
@@ -508,3 +827,4 @@
 
 </body>
 </html>
+
